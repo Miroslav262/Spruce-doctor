@@ -11,12 +11,12 @@ import java.time.Duration;
 
 public class EarthEngineApiClient implements IEarthEngineApiClient{
 
-    private final EarthEngineAuthService authService;
+    private final IEarthEngineAuthService authService;
     private final HttpClient httpClient;
     private final String baseUrl;
 
     public EarthEngineApiClient(
-            EarthEngineAuthService authService,
+            IEarthEngineAuthService authService,
             Configurator configurator
     ) {
         this.authService = authService;

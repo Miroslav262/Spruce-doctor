@@ -1,16 +1,17 @@
 package services.earthengine;
 
 import configuration.Configurator;
+import dataaccess.model.EarthEngineOperationStatus;
 
 import java.io.IOException;
 
 public class EarthEngineService implements IEarthEngineService{
 
-    private final EarthEngineApiClient apiClient;
+    private final IEarthEngineApiClient apiClient;
     private final String projectId;
 
     public EarthEngineService(
-            EarthEngineApiClient apiClient,
+            IEarthEngineApiClient apiClient,
             Configurator configurator
     ) {
         this.apiClient = apiClient;
@@ -30,6 +31,20 @@ public class EarthEngineService implements IEarthEngineService{
 
         return apiClient.get(
                 "/" + operationName
+        );
+    }
+
+    public String startAnalysis(String geoJson) throws Exception {
+        throw new UnsupportedOperationException(
+                "Analysis export is not implemented yet"
+        );
+    }
+
+    public EarthEngineOperationStatus getOperationStatus(
+            String operationName
+    ) throws Exception {
+        throw new UnsupportedOperationException(
+                "Operation status parsing is not implemented yet"
         );
     }
 }
