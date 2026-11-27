@@ -9,7 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-public class EarthEngineApiClient {
+public class EarthEngineApiClient implements IEarthEngineApiClient{
 
     private final EarthEngineAuthService authService;
     private final HttpClient httpClient;

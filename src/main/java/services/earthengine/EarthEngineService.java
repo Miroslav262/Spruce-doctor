@@ -4,7 +4,7 @@ import configuration.Configurator;
 
 import java.io.IOException;
 
-public class EarthEngineService {
+public class EarthEngineService implements IEarthEngineService{
 
     private final EarthEngineApiClient apiClient;
     private final String projectId;

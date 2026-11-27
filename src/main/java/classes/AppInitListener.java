@@ -4,30 +4,27 @@ import configuration.Configurator;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
-import services.earthengine.EarthEngineApiClient;
-import services.earthengine.EarthEngineAuthService;
-import services.earthengine.EarthEngineService;
-
+import services.earthengine.*;
 
 
 @WebListener
 public class AppInitListener implements ServletContextListener {
 
-    private ApplicationFactory app;
+    private IApplicationFactory app;
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         System.out.println("========== APP INITIALIZATION STARTED ==========");
         try {
-            app = new ApplicationFactoryImpl();
+            app = new ApplicationFactory();
 
             //конфигурация
             app.addSingleton(Configurator.class, new Configurator());
 
             // Earth Engine
             app.addSingleton(EarthEngineAuthService.class, new EarthEngineAuthService(app.get(Configurator.class)));
-            app.addSingleton(EarthEngineApiClient.class, new EarthEngineApiClient(app.get(EarthEngineAuthService.class), app.get(Configurator.class)));
-            app.addSingleton(EarthEngineService.class, new EarthEngineService(app.get(EarthEngineApiClient.class), app.get(Configurator.class)));
+            app.addSingleton(IEarthEngineApiClient.class, new EarthEngineApiClient(app.get(EarthEngineAuthService.class), app.get(Configurator.class)));
+            app.addSingleton(IEarthEngineService.class, new EarthEngineService(app.get(EarthEngineApiClient.class), app.get(Configurator.class)));
 
             System.out.println("ApplicationFactory successfully initialized");
 
@@ -58,7 +55,7 @@ public class AppInitListener implements ServletContextListener {
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         sce.getServletContext().removeAttribute(
-                ApplicationFactory.class.getName()
+                IApplicationFactory.class.getName()
         );
 
         if (app != null) {

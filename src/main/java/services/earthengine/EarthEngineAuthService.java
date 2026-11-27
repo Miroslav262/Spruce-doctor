@@ -7,24 +7,18 @@ import com.google.auth.oauth2.GoogleCredentials;
 import java.io.FileInputStream;
 import java.io.IOException;
 
-public class EarthEngineAuthService {
-
-    private static final String CLOUD_PLATFORM_SCOPE =
-            "https://www.googleapis.com/auth/cloud-platform";
+public class EarthEngineAuthService implements IEarthEngineAuthService{
 
     private final GoogleCredentials credentials;
 
-    public EarthEngineAuthService(
-            Configurator configurator
-    ) throws IOException {
-
+    public EarthEngineAuthService(Configurator configurator) throws IOException {
         credentials = GoogleCredentials
                 .fromStream(
                         new FileInputStream(
                                 configurator.GOOGLE_APPLICATION_CREDENTIALS
                         )
                 )
-                .createScoped(CLOUD_PLATFORM_SCOPE);
+                .createScoped(configurator.CLOUD_PLATFORM_SCOPE);
     }
 
     public synchronized String getAccessToken()
