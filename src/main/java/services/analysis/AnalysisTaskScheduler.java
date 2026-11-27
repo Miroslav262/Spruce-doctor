@@ -4,14 +4,13 @@ import dataaccess.model.AnalysisStatus;
 import dataaccess.model.AnalysisTask;
 import dataaccess.model.EarthEngineOperationStatus;
 import dataaccess.repository.IAnalysisTaskRepository;
-import services.earthengine.EarthEngineService;
 import services.earthengine.IEarthEngineService;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public class AnalysisTaskScheduler implements AutoCloseable {
+public class AnalysisTaskScheduler implements IAnalysisTaskScheduler {
 
     private final IAnalysisTaskRepository repository;
     private final IEarthEngineService earthEngineService;

@@ -9,7 +9,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class AnalysisTaskProcessor implements AutoCloseable {
+public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
 
     private final IAnalysisTaskRepository repository;
     private final IEarthEngineService earthEngineService;

@@ -6,10 +6,13 @@ import dataaccess.repository.InMemoryAnalysisTaskRepository;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
-import services.analysis.AnalysisService;
-import services.analysis.AnalysisTaskProcessor;
-import services.analysis.AnalysisTaskScheduler;
-import services.analysis.GeoJsonValidationService;
+import presentation.commands.CreateAnalysisCommand;
+import presentation.commands.DeleteAnalysisCommand;
+import presentation.commands.DownloadAnalysisCommand;
+import presentation.commands.GetAnalysisStatusCommand;
+import presentation.routing.ApiRouter;
+import presentation.routing.IApiRouter;
+import services.analysis.*;
 import services.earthengine.*;
 
 
@@ -18,8 +21,8 @@ public class AppInitListener implements ServletContextListener {
 
     private IApplicationFactory app;
 
-    private AnalysisTaskProcessor taskProcessor;
-    private AnalysisTaskScheduler taskScheduler;
+    private IAnalysisTaskProcessor taskProcessor;
+    private IAnalysisTaskScheduler taskScheduler;
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -60,21 +63,60 @@ public class AppInitListener implements ServletContextListener {
             );
 
             app.addSingleton(
-                    GeoJsonValidationService.class,
+                    IGeoJsonValidationService.class,
                     new GeoJsonValidationService()
             );
 
             // Background processor
             app.addSingleton(
-                    AnalysisTaskProcessor.class,
+                    IAnalysisTaskProcessor.class,
                     new AnalysisTaskProcessor(
                             app.get(IAnalysisTaskRepository.class),
                             app.get(IEarthEngineService.class)
                     )
             );
 
+            // Commands
             app.addSingleton(
-                    AnalysisService.class,
+                    CreateAnalysisCommand.class,
+                    new CreateAnalysisCommand(
+                            app.get(IAnalysisService.class),
+                            app.get(Configurator.class)
+                    )
+            );
+
+            app.addSingleton(
+                    GetAnalysisStatusCommand.class,
+                    new GetAnalysisStatusCommand(
+                            app.get(IAnalysisService.class)
+                    )
+            );
+
+            app.addSingleton(
+                    DeleteAnalysisCommand.class,
+                    new DeleteAnalysisCommand(
+                            app.get(IAnalysisService.class)
+                    )
+            );
+
+            app.addSingleton(
+                    DownloadAnalysisCommand.class,
+                    new DownloadAnalysisCommand(
+                            app.get(IAnalysisService.class)
+                    )
+            );
+
+            app.addSingleton(
+                    IApiRouter.class,
+                    new ApiRouter()
+                            .register("POST","/analysis", app.get(CreateAnalysisCommand.class))
+                            .register("GET","/analysis/{id}", app.get(GetAnalysisStatusCommand.class))
+                            .register("GET","/analysis/{id}/download", app.get(DownloadAnalysisCommand.class))
+                            .register("DELETE","/analysis/{id}", app.get(DeleteAnalysisCommand.class))
+            );
+
+            app.addSingleton(
+                    IAnalysisService.class,
                     new AnalysisService(
                             app.get(IAnalysisTaskRepository.class),
                             app.get(GeoJsonValidationService.class),
@@ -84,7 +126,7 @@ public class AppInitListener implements ServletContextListener {
 
             // Task scheduler
             app.addSingleton(
-                    AnalysisTaskScheduler.class,
+                    IAnalysisTaskScheduler.class,
                     new AnalysisTaskScheduler(
                             app.get(IAnalysisTaskRepository.class),
                             app.get(IEarthEngineService.class)
@@ -96,8 +138,8 @@ public class AppInitListener implements ServletContextListener {
                     app
             );
 
-            taskProcessor = app.get(AnalysisTaskProcessor.class);
-            taskScheduler = app.get(AnalysisTaskScheduler.class);
+            taskProcessor = app.get(IAnalysisTaskProcessor.class);
+            taskScheduler = app.get(IAnalysisTaskScheduler.class);
 
             System.out.println("ApplicationFactory successfully initialized");
 
@@ -116,13 +158,7 @@ public class AppInitListener implements ServletContextListener {
             System.err.println("ApplicationFactory init error");
             e.printStackTrace();
 
-            if (taskScheduler != null) {
-                taskScheduler.close();
-            }
-
-            if (taskProcessor != null) {
-                taskProcessor.close();
-            }
+            closeTasks();
 
 
             if (app != null) {
@@ -138,19 +174,31 @@ public class AppInitListener implements ServletContextListener {
         }
     }
 
+    private void closeTasks() {
+        if (taskScheduler != null) {
+            try {
+                taskScheduler.close();
+            } catch (Exception ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+
+        if (taskProcessor != null) {
+            try {
+                taskProcessor.close();
+            } catch (Exception ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+    }
+
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         sce.getServletContext().removeAttribute(
                 IApplicationFactory.class.getName()
         );
 
-        if (taskScheduler != null) {
-            taskScheduler.close();
-        }
-
-        if (taskProcessor != null) {
-            taskProcessor.close();
-        }
+        closeTasks();
 
         if (app != null) {
             try {

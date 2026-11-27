@@ -7,7 +7,7 @@ import dataaccess.repository.IAnalysisTaskRepository;
 import java.util.Optional;
 import java.util.UUID;
 
-public class AnalysisService {
+public class AnalysisService implements IAnalysisService{
 
     private final IAnalysisTaskRepository repository;
     private final GeoJsonValidationService validationService;

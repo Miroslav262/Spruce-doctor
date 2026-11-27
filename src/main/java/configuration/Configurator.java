@@ -13,4 +13,5 @@ public class Configurator {
             System.getenv("EARTH_ENGINE_BASE_URL");
     public final String CLOUD_PLATFORM_SCOPE =
             System.getenv("CLOUD_PLATFORM_SCOPE");
+    public final int MAX_GEOJSON_SIZE = 50 * 1024 * 1024;
 }
