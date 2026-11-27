@@ -2,8 +2,10 @@ package services.analysis;
 
 import dataaccess.model.AnalysisStatus;
 import dataaccess.model.AnalysisTask;
+import dataaccess.repository.IAnalysisResultStorage;
 import dataaccess.repository.IAnalysisTaskRepository;
 
+import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,15 +14,18 @@ public class AnalysisService implements IAnalysisService{
     private final IAnalysisTaskRepository repository;
     private final GeoJsonValidationService validationService;
     private final AnalysisTaskProcessor processor;
+    private final IAnalysisResultStorage resultStorage;
 
     public AnalysisService(
             IAnalysisTaskRepository repository,
             GeoJsonValidationService validationService,
-            AnalysisTaskProcessor processor) {
-
+            AnalysisTaskProcessor processor,
+            IAnalysisResultStorage resultStorage
+    ) {
         this.repository = repository;
         this.validationService = validationService;
         this.processor = processor;
+        this.resultStorage = resultStorage;
     }
 
     public UUID createAnalysis(String geoJson) throws Exception {
@@ -50,7 +55,25 @@ public class AnalysisService implements IAnalysisService{
         return repository.findById(id);
     }
 
-    public void deleteAnalysis(UUID id) {
+    @Override
+    public void deleteAnalysis(UUID id) throws IOException {
+
+        Optional<AnalysisTask> optionalTask = repository.findById(id);
+
+        if (optionalTask.isEmpty()) {
+            return;
+        }
+
+        AnalysisTask task = optionalTask.get();
+
+        if (task.getStatus() == AnalysisStatus.PROCESSING) {
+            throw new IllegalStateException(
+                    "Cannot delete an analysis while it is processing"
+            );
+        }
+
+        resultStorage.delete(id);
+
         repository.delete(id);
     }
 }

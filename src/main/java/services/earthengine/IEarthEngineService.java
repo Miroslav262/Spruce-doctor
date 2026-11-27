@@ -3,11 +3,20 @@ package services.earthengine;
 import dataaccess.model.EarthEngineOperationStatus;
 
 import java.io.IOException;
+import java.io.InputStream;
 
 public interface IEarthEngineService {
-    public String testConnection() throws IOException, InterruptedException ;
 
-    public String getOperation(String operationName) throws IOException, InterruptedException ;
-    public String startAnalysis(String geoJson) throws Exception;
-    public EarthEngineOperationStatus getOperationStatus(String operationName) throws Exception;
+    String testConnection() throws IOException, InterruptedException;
+
+    String getOperation(String operationName)
+            throws IOException, InterruptedException;
+
+    String startAnalysis(String geoJson) throws Exception;
+
+    EarthEngineOperationStatus getOperationStatus(
+            String operationName
+    ) throws Exception;
+
+    InputStream downloadResult(String operationName) throws Exception;
 }

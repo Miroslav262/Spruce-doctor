@@ -1,6 +1,8 @@
 package classes;
 
 import configuration.Configurator;
+import dataaccess.repository.DiskAnalysisResultStorage;
+import dataaccess.repository.IAnalysisResultStorage;
 import dataaccess.repository.IAnalysisTaskRepository;
 import dataaccess.repository.InMemoryAnalysisTaskRepository;
 import jakarta.servlet.ServletContextEvent;
@@ -14,6 +16,8 @@ import presentation.routing.ApiRouter;
 import presentation.routing.IApiRouter;
 import services.analysis.*;
 import services.earthengine.*;
+
+import java.nio.file.Path;
 
 
 @WebListener
@@ -102,7 +106,8 @@ public class AppInitListener implements ServletContextListener {
             app.addSingleton(
                     DownloadAnalysisCommand.class,
                     new DownloadAnalysisCommand(
-                            app.get(IAnalysisService.class)
+                            app.get(IAnalysisService.class),
+                            app.get(IAnalysisResultStorage.class)
                     )
             );
 
@@ -120,8 +125,15 @@ public class AppInitListener implements ServletContextListener {
                     new AnalysisService(
                             app.get(IAnalysisTaskRepository.class),
                             app.get(GeoJsonValidationService.class),
-                            app.get(AnalysisTaskProcessor.class)
+                            app.get(AnalysisTaskProcessor.class),
+                            app.get(IAnalysisResultStorage.class)
                     )
+            );
+
+            app.addSingleton(
+                    IAnalysisResultStorage.class,
+                    new DiskAnalysisResultStorage(Path.of(
+                            app.get(Configurator.class).ANALYSIS_STORAGE_PATH))
             );
 
             // Task scheduler
@@ -129,7 +141,9 @@ public class AppInitListener implements ServletContextListener {
                     IAnalysisTaskScheduler.class,
                     new AnalysisTaskScheduler(
                             app.get(IAnalysisTaskRepository.class),
-                            app.get(IEarthEngineService.class)
+                            app.get(IEarthEngineService.class),
+                            app.get(IAnalysisResultStorage.class),
+                            app.get(Configurator.class)
                     )
             );
 

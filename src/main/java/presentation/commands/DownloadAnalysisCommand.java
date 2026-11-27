@@ -3,6 +3,7 @@ package presentation.commands;
 
 import dataaccess.model.AnalysisTask;
 import dataaccess.model.AnalysisStatus;
+import dataaccess.repository.IAnalysisResultStorage;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import presentation.dto.ApiResponseWriter;
@@ -10,8 +11,6 @@ import presentation.routing.IApiRouter;
 import services.analysis.IAnalysisService;
 
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,9 +18,14 @@ import java.util.UUID;
 public class DownloadAnalysisCommand implements ICommand {
 
     private final IAnalysisService analysisService;
+    private final IAnalysisResultStorage resultStorage;
 
-    public DownloadAnalysisCommand(IAnalysisService analysisService) {
+    public DownloadAnalysisCommand(
+            IAnalysisService analysisService,
+            IAnalysisResultStorage resultStorage
+    ) {
         this.analysisService = analysisService;
+        this.resultStorage = resultStorage;
     }
 
     @Override
@@ -72,21 +76,7 @@ public class DownloadAnalysisCommand implements ICommand {
             return;
         }
 
-        String resultPath = task.getResultPath();
-
-        if (resultPath == null || resultPath.isBlank()) {
-            ApiResponseWriter.writeError(
-                    response,
-                    HttpServletResponse.SC_CONFLICT,
-                    "RESULT_NOT_AVAILABLE",
-                    "Analysis result has not been saved yet"
-            );
-            return;
-        }
-
-        Path file = Path.of(resultPath);
-
-        if (!Files.isRegularFile(file) || !Files.isReadable(file)) {
+        if (!resultStorage.exists(taskId)) {
             ApiResponseWriter.writeError(
                     response,
                     HttpServletResponse.SC_NOT_FOUND,
@@ -97,13 +87,13 @@ public class DownloadAnalysisCommand implements ICommand {
         }
 
         response.setContentType("image/tiff");
+
         response.setHeader(
                 "Content-Disposition",
                 "attachment; filename=\"analysis-" + taskId + ".tif\""
         );
-        response.setContentLengthLong(Files.size(file));
 
-        try (InputStream inputStream = Files.newInputStream(file)) {
+        try (InputStream inputStream = resultStorage.open(taskId)) {
             inputStream.transferTo(response.getOutputStream());
         }
     }
