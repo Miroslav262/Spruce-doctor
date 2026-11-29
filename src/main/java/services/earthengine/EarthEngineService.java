@@ -1,24 +1,15 @@
 package services.earthengine;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.cloud.ReadChannel;
-import com.google.cloud.storage.BlobId;
-import com.google.cloud.storage.Storage;
-import com.google.cloud.storage.StorageOptions;
 import configuration.Configurator;
 import dataaccess.model.EarthEngineOperationStatus;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.channels.Channels;
 
 public class EarthEngineService implements IEarthEngineService{
 
     private final IEarthEngineApiClient apiClient;
     private final String projectId;
-    private final ObjectMapper objectMapper = new ObjectMapper();
-    private final Storage storage;
 
     public EarthEngineService(
             IEarthEngineApiClient apiClient,
@@ -26,7 +17,6 @@ public class EarthEngineService implements IEarthEngineService{
     ) {
         this.apiClient = apiClient;
         this.projectId = configurator.GOOGLE_CLOUD_PROJECT_ID;
-        this.storage = StorageOptions.getDefaultInstance().getService();
     }
 
     public String testConnection()
