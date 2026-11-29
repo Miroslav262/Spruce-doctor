@@ -61,55 +61,13 @@ public class EarthEngineService implements IEarthEngineService{
 
 
     @Override
-    public InputStream downloadResult(String operationName) throws Exception {
+    public InputStream downloadResult(String requestBody)
+            throws IOException, InterruptedException {
 
-        String operationJson = getOperation(operationName);
-
-        JsonNode root = objectMapper.readTree(operationJson);
-
-        JsonNode destinationUris =
-                root.path("metadata").path("destinationUris");
-
-        if (!destinationUris.isArray() || destinationUris.isEmpty()) {
-            throw new IOException(
-                    "No destination URIs found for operation: " + operationName
-            );
-        }
-
-        if (destinationUris.size() != 1) {
-            throw new IOException(
-                    "Expected one exported file, but found "
-                            + destinationUris.size()
-                            + ". Multi-file export is not supported yet."
-            );
-        }
-
-        String destinationUri = destinationUris.get(0).asText();
-
-        if (!destinationUri.startsWith("gs://")) {
-            throw new IOException(
-                    "Unsupported export destination: " + destinationUri
-            );
-        }
-
-        String path = destinationUri.substring("gs://".length());
-
-        int separatorIndex = path.indexOf('/');
-
-        if (separatorIndex <= 0 || separatorIndex == path.length() - 1) {
-            throw new IOException(
-                    "Invalid Cloud Storage URI: " + destinationUri
-            );
-        }
-
-        String bucketName = path.substring(0, separatorIndex);
-        String objectName = path.substring(separatorIndex + 1);
-
-        BlobId blobId = BlobId.of(bucketName, objectName);
-
-        ReadChannel readChannel = storage.reader(blobId);
-
-        return Channels.newInputStream(readChannel);
+        return apiClient.postBinary(
+                "/projects/" + projectId + "/image:computePixels",
+                requestBody
+        );
     }
 
 }

@@ -18,5 +18,5 @@ public interface IEarthEngineService {
             String operationName
     ) throws Exception;
 
-    InputStream downloadResult(String operationName) throws Exception;
+    InputStream downloadResult(String requestBody) throws Exception;;
 }

@@ -3,6 +3,7 @@ package services.earthengine;
 import configuration.Configurator;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -82,4 +83,50 @@ public class EarthEngineApiClient implements IEarthEngineApiClient{
 
         return response.body();
     }
+
+
+    @Override
+    public InputStream postBinary(
+            String endpoint,
+            String jsonBody
+    ) throws IOException, InterruptedException {
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + endpoint))
+                .timeout(Duration.ofMinutes(5))
+                .header(
+                        "Authorization",
+                        "Bearer " + authService.getAccessToken()
+                )
+                .header("Content-Type", "application/json")
+                .header("Accept", "image/tiff")
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build();
+
+        HttpResponse<InputStream> response = httpClient.send(
+                request,
+                HttpResponse.BodyHandlers.ofInputStream()
+        );
+
+        if (response.statusCode() < 200 ||
+                response.statusCode() >= 300) {
+
+            try (InputStream errorStream = response.body()) {
+                String errorBody = new String(
+                        errorStream.readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8
+                );
+
+                throw new IOException(
+                        "Earth Engine API error. HTTP "
+                                + response.statusCode()
+                                + ": "
+                                + errorBody
+                );
+            }
+        }
+
+        return response.body();
+    }
+
 }
