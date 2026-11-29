@@ -32,25 +32,17 @@ public class EarthEngineExpressionBuilder implements IEarthEngineExpressionBuild
     }
 
     @Override
-    public String buildNdmiExpression(
-            NdmiAnalysisParameters parameters
-    ) throws Exception {
-
-        return buildExpression(
-                parameters,
-                configuration.NDMI_BUILDER_URL
-        );
+    public String buildNdmiExpression(NdmiAnalysisParameters parameters) throws Exception {
+        return buildExpression(parameters, configuration.NDMI_BUILDER_URL);
     }
 
     @Override
-    public String buildNdviExpression(
-            NdmiAnalysisParameters parameters
-    ) throws Exception {
-
-        return buildExpression(
-                parameters,
-                configuration.NDVI_BUILDER_URL
-        );
+    public String buildNdviExpression(NdmiAnalysisParameters parameters) throws Exception {
+        return buildExpression(parameters, configuration.NDVI_BUILDER_URL);
+    }
+    @Override
+    public String buildPriExpression(NdmiAnalysisParameters parameters) throws Exception {
+        return buildExpression(parameters, configuration.PRI_BUILDER_URL);
     }
 
     private String buildExpression(

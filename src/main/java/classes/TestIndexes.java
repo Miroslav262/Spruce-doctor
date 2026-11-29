@@ -44,6 +44,10 @@ public class TestIndexes {
         testIndex("NDVI", earthEngineService::computeNdvi);
     }
 
+    public void testPRI() {
+        testIndex("PRI", earthEngineService::computePri);
+    }
+
     private void testIndex(String indexName, IndexComputation computation) {
 
         try {

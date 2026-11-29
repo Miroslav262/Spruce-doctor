@@ -10,20 +10,9 @@ public interface IEarthEngineService {
 
     String testConnection() throws IOException, InterruptedException;
 
-    String getOperation(String operationName)
-            throws IOException, InterruptedException;
-
     String startAnalysis(String geoJson) throws Exception;
 
-    EarthEngineOperationStatus getOperationStatus(
-            String operationName
-    ) throws Exception;
-
-    InputStream downloadResult(String requestBody) throws Exception;
-    InputStream computeNdmi(
-            NdmiAnalysisParameters parameters
-    ) throws Exception;
-    InputStream computeNdvi(
-            NdmiAnalysisParameters parameters
-    ) throws Exception;
+    InputStream computeNdmi(NdmiAnalysisParameters parameters) throws Exception;
+    InputStream computeNdvi(NdmiAnalysisParameters parameters) throws Exception;
+    InputStream computePri(NdmiAnalysisParameters parameters) throws Exception;
 }

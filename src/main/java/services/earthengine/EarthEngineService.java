@@ -38,39 +38,11 @@ public class EarthEngineService implements IEarthEngineService{
         );
     }
 
-    public String getOperation(String operationName)
-            throws IOException, InterruptedException {
-
-        return apiClient.get(
-                "/" + operationName
-        );
-    }
-
     public String startAnalysis(String geoJson) throws Exception {
         throw new UnsupportedOperationException(
                 "Analysis export is not implemented yet"
         );
     }
-
-    public EarthEngineOperationStatus getOperationStatus(
-            String operationName
-    ) throws Exception {
-        throw new UnsupportedOperationException(
-                "Operation status parsing is not implemented yet"
-        );
-    }
-
-
-    @Override
-    public InputStream downloadResult(String requestBody)
-            throws IOException, InterruptedException {
-
-        return apiClient.postBinary(
-                "/projects/" + configurator.GOOGLE_CLOUD_PROJECT_ID + "/image:computePixels",
-                requestBody
-        );
-    }
-
 
     @Override
     public InputStream computeNdmi(
@@ -92,6 +64,12 @@ public class EarthEngineService implements IEarthEngineService{
                 expressionBuilder.buildNdviExpression(parameters);
 
         return computeIndex(expressionJson, "NDVI");
+    }
+
+    @Override
+    public InputStream computePri(NdmiAnalysisParameters parameters) throws Exception {
+        String expressionJson = expressionBuilder.buildPriExpression(parameters);
+        return computeIndex(expressionJson, "PRI");
     }
 
     private InputStream computeIndex(
