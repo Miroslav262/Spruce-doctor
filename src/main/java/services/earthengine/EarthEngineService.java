@@ -71,6 +71,16 @@ public class EarthEngineService implements IEarthEngineService{
         String expressionJson = expressionBuilder.buildPriExpression(parameters);
         return computeIndex(expressionJson, "PRI");
     }
+    @Override
+    public InputStream computeCiRedEdge(
+            NdmiAnalysisParameters parameters
+    ) throws Exception {
+
+        String expressionJson =
+                expressionBuilder.buildCiRedEdgeExpression(parameters);
+
+        return computeIndex(expressionJson, "CIrededge");
+    }
 
     private InputStream computeIndex(
             String expressionJson,

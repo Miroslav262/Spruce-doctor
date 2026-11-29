@@ -15,4 +15,5 @@ public interface IEarthEngineService {
     InputStream computeNdmi(NdmiAnalysisParameters parameters) throws Exception;
     InputStream computeNdvi(NdmiAnalysisParameters parameters) throws Exception;
     InputStream computePri(NdmiAnalysisParameters parameters) throws Exception;
+    InputStream computeCiRedEdge(NdmiAnalysisParameters parameters) throws Exception;
 }

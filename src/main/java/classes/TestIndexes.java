@@ -48,6 +48,10 @@ public class TestIndexes {
         testIndex("PRI", earthEngineService::computePri);
     }
 
+    public void testCiRedEdge() {
+        testIndex("CIrededge", earthEngineService::computeCiRedEdge);
+    }
+
     private void testIndex(String indexName, IndexComputation computation) {
 
         try {

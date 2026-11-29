@@ -44,6 +44,10 @@ public class EarthEngineExpressionBuilder implements IEarthEngineExpressionBuild
     public String buildPriExpression(NdmiAnalysisParameters parameters) throws Exception {
         return buildExpression(parameters, configuration.PRI_BUILDER_URL);
     }
+    @Override
+    public String buildCiRedEdgeExpression(NdmiAnalysisParameters parameters) throws Exception {
+        return buildExpression(parameters, configuration.CI_RED_EDGE_BUILDER_URL);
+    }
 
     private String buildExpression(
             NdmiAnalysisParameters parameters,

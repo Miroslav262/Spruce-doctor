@@ -200,6 +200,7 @@ public class AppInitListener implements ServletContextListener {
         testIndexes.testNDMI();
         testIndexes.testNDVI();
         testIndexes.testPRI();
+        testIndexes.testCiRedEdge();
     }
 
     private void closeTasks() {
