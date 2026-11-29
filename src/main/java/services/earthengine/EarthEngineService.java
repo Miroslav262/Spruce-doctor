@@ -1,7 +1,12 @@
 package services.earthengine;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import configuration.Configurator;
 import dataaccess.model.EarthEngineOperationStatus;
+import services.earthengine.expression.IEarthEngineExpressionBuilder;
+import services.earthengine.model.NdmiAnalysisParameters;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,15 +14,21 @@ import java.io.InputStream;
 public class EarthEngineService implements IEarthEngineService{
 
     private final IEarthEngineApiClient apiClient;
-    private final String projectId;
+    private final IEarthEngineExpressionBuilder expressionBuilder;
+    private final ObjectMapper objectMapper;
+    private final Configurator configurator;
 
     public EarthEngineService(
             IEarthEngineApiClient apiClient,
+            IEarthEngineExpressionBuilder expressionBuilder,
             Configurator configurator
     ) {
         this.apiClient = apiClient;
-        this.projectId = configurator.GOOGLE_CLOUD_PROJECT_ID;
+        this.expressionBuilder = expressionBuilder;
+        this.configurator = configurator;
+        this.objectMapper = new ObjectMapper();
     }
+
 
     public String testConnection()
             throws IOException, InterruptedException {
@@ -55,9 +66,63 @@ public class EarthEngineService implements IEarthEngineService{
             throws IOException, InterruptedException {
 
         return apiClient.postBinary(
-                "/projects/" + projectId + "/image:computePixels",
+                "/projects/" + configurator.GOOGLE_CLOUD_PROJECT_ID + "/image:computePixels",
                 requestBody
         );
+    }
+
+    @Override
+    public InputStream computeNdmi(
+            NdmiAnalysisParameters parameters
+    ) throws Exception {
+
+        String expressionJson =
+                expressionBuilder.buildNdmiExpression(parameters);
+
+        JsonNode expression = objectMapper.readTree(expressionJson);
+
+        ObjectNode requestBody = objectMapper.createObjectNode();
+
+        requestBody.set("expression", expression);
+
+        requestBody.put("fileFormat", "GEO_TIFF");
+
+        requestBody.putArray("bandIds")
+                .add("NDMI");
+
+        requestBody.set("grid", buildTestGrid());
+
+        String jsonBody =
+                objectMapper.writeValueAsString(requestBody);
+
+        String endpoint =
+                "/projects/" + configurator.GOOGLE_CLOUD_PROJECT_ID + "/image:computePixels";
+
+        return apiClient.postBinary(endpoint, jsonBody);
+    }
+    private ObjectNode buildTestGrid() {
+
+        ObjectNode grid = objectMapper.createObjectNode();
+
+        ObjectNode dimensions = grid.putObject("dimensions");
+
+        dimensions.put("width", 1981);
+        dimensions.put("height", 2234);
+
+        ObjectNode transform =
+                grid.putObject("affineTransform");
+
+        transform.put("scaleX", 20);
+        transform.put("shearX", 0);
+        transform.put("translateX", 500000);
+
+        transform.put("shearY", 0);
+        transform.put("scaleY", -20);
+        transform.put("translateY", 5994820);
+
+        grid.put("crsCode", "EPSG:32635");
+
+        return grid;
     }
 
 }

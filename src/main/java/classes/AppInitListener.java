@@ -16,8 +16,16 @@ import presentation.routing.ApiRouter;
 import presentation.routing.IApiRouter;
 import services.analysis.*;
 import services.earthengine.*;
+import services.earthengine.expression.IEarthEngineExpressionBuilder;
+import services.earthengine.expression.NdmiExpressionBuilder;
+import services.earthengine.model.NdmiAnalysisParameters;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 
 
 @WebListener
@@ -51,11 +59,16 @@ public class AppInitListener implements ServletContextListener {
                             app.get(Configurator.class)
                     )
             );
+            app.addSingleton(
+                    IEarthEngineExpressionBuilder.class,
+                    new NdmiExpressionBuilder(app.get(Configurator.class))
+            );
 
             app.addSingleton(
                     IEarthEngineService.class,
                     new EarthEngineService(
                             app.get(IEarthEngineApiClient.class),
+                            app.get(IEarthEngineExpressionBuilder.class),
                             app.get(Configurator.class)
                     )
             );
@@ -181,6 +194,53 @@ public class AppInitListener implements ServletContextListener {
             }
 
             throw new RuntimeException("Не удалось инициализировать приложение", e);
+        }
+        String testGeoJson = """
+                {
+                  "type": "Feature",
+                  "properties": {},
+                  "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                      [
+                        [27.0, 53.7],
+                        [27.6, 53.7],
+                        [27.6, 54.1],
+                        [27.0, 54.1],
+                        [27.0, 53.7]
+                      ]
+                    ]
+                  }
+                }
+                """;
+        try {
+            System.out.println("Starting NDMI computation...");
+
+            NdmiAnalysisParameters parameters =
+                    new NdmiAnalysisParameters(
+                            testGeoJson,
+                            LocalDate.of(2026, 5, 1),
+                            LocalDate.of(2026, 5, 31),
+                            20
+                    );
+
+            try (InputStream result =
+                         app.get(IEarthEngineService.class).computeNdmi(parameters)) {
+
+                Path outputPath = Path.of("ndmi-test.tif").toAbsolutePath();
+
+                Files.copy(
+                        result,
+                        outputPath,
+                        StandardCopyOption.REPLACE_EXISTING
+                );
+
+                System.out.println("NDMI successfully saved: " + outputPath);
+            }
+
+        } catch (Exception e) {
+            System.err.println("NDMI computation failed!");
+            e.printStackTrace();
         }
     }
 
