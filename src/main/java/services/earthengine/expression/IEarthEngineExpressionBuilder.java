@@ -7,4 +7,7 @@ public interface IEarthEngineExpressionBuilder {
     String buildNdmiExpression(
             NdmiAnalysisParameters parameters
     ) throws Exception;
+    String buildNdviExpression(
+            NdmiAnalysisParameters parameters
+    ) throws Exception;
 }

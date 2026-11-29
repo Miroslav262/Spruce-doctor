@@ -1,3 +1,4 @@
+
 package services.earthengine.expression;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,16 +14,15 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
 
-public class NdmiExpressionBuilder
-        implements IEarthEngineExpressionBuilder {
+public class EarthEngineExpressionBuilder implements IEarthEngineExpressionBuilder {
 
     private final Configurator configuration;
-
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
-    public NdmiExpressionBuilder(Configurator configuration) {
+    public EarthEngineExpressionBuilder(Configurator configuration) {
         this.configuration = configuration;
+
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
@@ -34,6 +34,28 @@ public class NdmiExpressionBuilder
     @Override
     public String buildNdmiExpression(
             NdmiAnalysisParameters parameters
+    ) throws Exception {
+
+        return buildExpression(
+                parameters,
+                configuration.NDMI_BUILDER_URL
+        );
+    }
+
+    @Override
+    public String buildNdviExpression(
+            NdmiAnalysisParameters parameters
+    ) throws Exception {
+
+        return buildExpression(
+                parameters,
+                configuration.NDVI_BUILDER_URL
+        );
+    }
+
+    private String buildExpression(
+            NdmiAnalysisParameters parameters,
+            String builderUrl
     ) throws Exception {
 
         validateParameters(parameters);
@@ -49,7 +71,7 @@ public class NdmiExpressionBuilder
                 objectMapper.writeValueAsString(requestData);
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(configuration.BUILDER_URL))
+                .uri(URI.create(builderUrl))
                 .timeout(Duration.ofMinutes(2))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(requestBody))
@@ -73,6 +95,7 @@ public class NdmiExpressionBuilder
     private void validateParameters(
             NdmiAnalysisParameters parameters
     ) {
+
         if (parameters == null) {
             throw new IllegalArgumentException(
                     "Analysis parameters cannot be null"

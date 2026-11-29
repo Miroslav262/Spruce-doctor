@@ -23,4 +23,7 @@ public interface IEarthEngineService {
     InputStream computeNdmi(
             NdmiAnalysisParameters parameters
     ) throws Exception;
+    InputStream computeNdvi(
+            NdmiAnalysisParameters parameters
+    ) throws Exception;
 }

@@ -16,7 +16,8 @@ public class Configurator {
     public final String ANALYSIS_STORAGE_PATH =
             System.getenv("ANALYSIS_STORAGE_PATH");
 
-    public final String BUILDER_URL = "http://127.0.0.1:3001/ndmi";
+    public final String NDMI_BUILDER_URL = "http://127.0.0.1:3001/ndmi";
+    public final String NDVI_BUILDER_URL = "http://127.0.0.1:3001/ndvi";
 
     public final int MAX_GEOJSON_SIZE = 50 * 1024 * 1024;
 

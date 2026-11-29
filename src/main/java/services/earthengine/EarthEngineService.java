@@ -71,6 +71,7 @@ public class EarthEngineService implements IEarthEngineService{
         );
     }
 
+
     @Override
     public InputStream computeNdmi(
             NdmiAnalysisParameters parameters
@@ -78,6 +79,25 @@ public class EarthEngineService implements IEarthEngineService{
 
         String expressionJson =
                 expressionBuilder.buildNdmiExpression(parameters);
+
+        return computeIndex(expressionJson, "NDMI");
+    }
+
+    @Override
+    public InputStream computeNdvi(
+            NdmiAnalysisParameters parameters
+    ) throws Exception {
+
+        String expressionJson =
+                expressionBuilder.buildNdviExpression(parameters);
+
+        return computeIndex(expressionJson, "NDVI");
+    }
+
+    private InputStream computeIndex(
+            String expressionJson,
+            String indexName
+    ) throws Exception {
 
         JsonNode expression = objectMapper.readTree(expressionJson);
 
@@ -88,7 +108,7 @@ public class EarthEngineService implements IEarthEngineService{
         requestBody.put("fileFormat", "GEO_TIFF");
 
         requestBody.putArray("bandIds")
-                .add("NDMI");
+                .add(indexName);
 
         requestBody.set("grid", buildTestGrid());
 
@@ -96,10 +116,12 @@ public class EarthEngineService implements IEarthEngineService{
                 objectMapper.writeValueAsString(requestBody);
 
         String endpoint =
-                "/projects/" + configurator.GOOGLE_CLOUD_PROJECT_ID + "/image:computePixels";
+                "/projects/" + configurator.GOOGLE_CLOUD_PROJECT_ID
+                        + "/image:computePixels";
 
         return apiClient.postBinary(endpoint, jsonBody);
     }
+
     private ObjectNode buildTestGrid() {
 
         ObjectNode grid = objectMapper.createObjectNode();
