@@ -71,12 +71,27 @@ public class AppInitListener implements ServletContextListener {
                     new GeoJsonValidationService()
             );
 
-            // Background processor
             app.addSingleton(
                     IAnalysisTaskProcessor.class,
                     new AnalysisTaskProcessor(
                             app.get(IAnalysisTaskRepository.class),
                             app.get(IEarthEngineService.class)
+                    )
+            );
+            app.addSingleton(
+                    IAnalysisResultStorage.class,
+                    new DiskAnalysisResultStorage(Path.of(
+                            app.get(Configurator.class).ANALYSIS_STORAGE_PATH))
+            );
+
+
+            app.addSingleton(
+                    IAnalysisService.class,
+                    new AnalysisService(
+                            app.get(IAnalysisTaskRepository.class),
+                            app.get(IGeoJsonValidationService.class),
+                            app.get(IAnalysisTaskProcessor.class),
+                            app.get(IAnalysisResultStorage.class)
                     )
             );
 
@@ -120,21 +135,8 @@ public class AppInitListener implements ServletContextListener {
                             .register("DELETE","/analysis/{id}", app.get(DeleteAnalysisCommand.class))
             );
 
-            app.addSingleton(
-                    IAnalysisService.class,
-                    new AnalysisService(
-                            app.get(IAnalysisTaskRepository.class),
-                            app.get(GeoJsonValidationService.class),
-                            app.get(AnalysisTaskProcessor.class),
-                            app.get(IAnalysisResultStorage.class)
-                    )
-            );
 
-            app.addSingleton(
-                    IAnalysisResultStorage.class,
-                    new DiskAnalysisResultStorage(Path.of(
-                            app.get(Configurator.class).ANALYSIS_STORAGE_PATH))
-            );
+
 
             // Task scheduler
             app.addSingleton(
@@ -167,6 +169,17 @@ public class AppInitListener implements ServletContextListener {
             System.out.println(response);
 
             app.get(AnalysisTaskScheduler.class).start();
+
+            try {
+                String token = app.get(IEarthEngineAuthService.class).getAccessToken();
+
+                System.out.println("OAuth authorization successful!");
+                System.out.println("Access token received: " + (token != null));
+
+            } catch (Exception e) {
+                System.err.println("OAuth authorization failed!");
+                e.printStackTrace();
+            }
         }
         catch (Exception e) {
             System.err.println("ApplicationFactory init error");

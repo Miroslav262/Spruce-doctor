@@ -12,14 +12,14 @@ import java.util.UUID;
 public class AnalysisService implements IAnalysisService{
 
     private final IAnalysisTaskRepository repository;
-    private final GeoJsonValidationService validationService;
-    private final AnalysisTaskProcessor processor;
+    private final IGeoJsonValidationService validationService;
+    private final IAnalysisTaskProcessor processor;
     private final IAnalysisResultStorage resultStorage;
 
     public AnalysisService(
             IAnalysisTaskRepository repository,
-            GeoJsonValidationService validationService,
-            AnalysisTaskProcessor processor,
+            IGeoJsonValidationService validationService,
+            IAnalysisTaskProcessor processor,
             IAnalysisResultStorage resultStorage
     ) {
         this.repository = repository;
