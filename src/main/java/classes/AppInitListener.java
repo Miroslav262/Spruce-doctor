@@ -26,7 +26,6 @@ public class AppInitListener implements ServletContextListener {
     private IApplicationFactory app;
 
     private IAnalysisTaskProcessor taskProcessor;
-    private IAnalysisTaskScheduler taskScheduler;
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -135,27 +134,12 @@ public class AppInitListener implements ServletContextListener {
                             .register("DELETE","/analysis/{id}", app.get(DeleteAnalysisCommand.class))
             );
 
-
-
-
-            // Task scheduler
-            app.addSingleton(
-                    IAnalysisTaskScheduler.class,
-                    new AnalysisTaskScheduler(
-                            app.get(IAnalysisTaskRepository.class),
-                            app.get(IEarthEngineService.class),
-                            app.get(IAnalysisResultStorage.class),
-                            app.get(Configurator.class)
-                    )
-            );
-
             sce.getServletContext().setAttribute(
                     IApplicationFactory.class.getName(),
                     app
             );
 
             taskProcessor = app.get(IAnalysisTaskProcessor.class);
-            taskScheduler = app.get(IAnalysisTaskScheduler.class);
 
             System.out.println("ApplicationFactory successfully initialized");
 
@@ -168,7 +152,6 @@ public class AppInitListener implements ServletContextListener {
             System.out.println("Earth Engine connection successful!");
             System.out.println(response);
 
-            app.get(AnalysisTaskScheduler.class).start();
 
             try {
                 String token = app.get(IEarthEngineAuthService.class).getAccessToken();
@@ -202,13 +185,6 @@ public class AppInitListener implements ServletContextListener {
     }
 
     private void closeTasks() {
-        if (taskScheduler != null) {
-            try {
-                taskScheduler.close();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
-        }
 
         if (taskProcessor != null) {
             try {
