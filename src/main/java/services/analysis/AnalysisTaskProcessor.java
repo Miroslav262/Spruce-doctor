@@ -11,8 +11,11 @@ import services.earthengine.model.AnalysisParameters;
 
 import java.io.InputStream;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
 
@@ -21,8 +24,11 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
     private final IAnalysisResultStorage resultStorage;
     private final IEarthEngineService earthEngineService;
 
-    private final ExecutorService executor =
+    private final ExecutorService taskExecutor =
             Executors.newFixedThreadPool(2);
+
+    private final ExecutorService indexExecutor =
+            Executors.newFixedThreadPool(4);
 
     public AnalysisTaskProcessor(
             IAnalysisTaskRepository taskRepository,
@@ -38,7 +44,7 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
 
     @Override
     public void submit(UUID taskId) {
-        executor.submit(() -> process(taskId));
+        taskExecutor.submit(() -> process(taskId));
     }
 
     private void process(UUID taskId) {
@@ -76,29 +82,45 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
                             task.getCloudMax()
                     );
 
-            computeAndSave(
-                    taskId,
-                    "NDVI",
-                    earthEngineService.computeNdvi(parameters)
-            );
+            CompletableFuture<Void> ndviFuture =
+                    computeAsync(
+                            taskId,
+                            "NDVI",
+                            parameters,
+                            earthEngineService::computeNdvi
+                    );
 
-            computeAndSave(
-                    taskId,
-                    "NDMI",
-                    earthEngineService.computeNdmi(parameters)
-            );
+            CompletableFuture<Void> ndmiFuture =
+                    computeAsync(
+                            taskId,
+                            "NDMI",
+                            parameters,
+                            earthEngineService::computeNdmi
+                    );
 
-            computeAndSave(
-                    taskId,
-                    "PRI",
-                    earthEngineService.computePri(parameters)
-            );
+            CompletableFuture<Void> priFuture =
+                    computeAsync(
+                            taskId,
+                            "PRI",
+                            parameters,
+                            earthEngineService::computePri
+                    );
 
-            computeAndSave(
-                    taskId,
-                    "CIrededge",
-                    earthEngineService.computeCiRedEdge(parameters)
-            );
+            CompletableFuture<Void> ciRedEdgeFuture =
+                    computeAsync(
+                            taskId,
+                            "CIrededge",
+                            parameters,
+                            earthEngineService::computeCiRedEdge
+                    );
+
+            CompletableFuture.allOf(
+                    ndviFuture,
+                    ndmiFuture,
+                    priFuture,
+                    ciRedEdgeFuture
+            ).join();
+
 
             taskRepository.updateStatus(
                     taskId,
@@ -111,8 +133,36 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
             );
 
         } catch (Exception e) {
-            handleFailure(taskId, e);
+            handleFailure(taskId, unwrapException(e));
         }
+    }
+
+    private CompletableFuture<Void> computeAsync(
+            UUID taskId,
+            String indexName,
+            AnalysisParameters parameters,
+            IndexComputer computer
+    ) {
+        return CompletableFuture.runAsync(() -> {
+
+            try {
+                System.out.println(
+                        "Starting " + indexName + " calculation: " + taskId
+                );
+
+                InputStream inputStream = computer.compute(parameters);
+
+                computeAndSave(
+                        taskId,
+                        indexName,
+                        inputStream
+                );
+
+            } catch (Exception e) {
+                throw new CompletionException(e);
+            }
+
+        }, indexExecutor);
     }
 
     private void computeAndSave(
@@ -147,6 +197,22 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
         System.out.println(
                 "Saved analysis result: " + fileName
         );
+    }
+
+    private Exception unwrapException(Exception exception) {
+
+        Throwable cause = exception;
+
+        while (cause instanceof CompletionException
+                && cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+
+        if (cause instanceof Exception e) {
+            return e;
+        }
+
+        return new Exception(cause);
     }
 
     private void handleFailure(
@@ -185,6 +251,31 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
 
     @Override
     public void close() {
-        executor.shutdown();
+
+        taskExecutor.shutdown();
+
+        try {
+            while (!taskExecutor.awaitTermination(
+                    1,
+                    TimeUnit.MINUTES
+            )) {
+                System.out.println(
+                        "Waiting for analysis tasks to finish..."
+                );
+            }
+
+        } catch (InterruptedException e) {
+            taskExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
+
+        } finally {
+            indexExecutor.shutdown();
+        }
+    }
+
+    @FunctionalInterface
+    private interface IndexComputer {
+        InputStream compute(AnalysisParameters parameters)
+                throws Exception;
     }
 }

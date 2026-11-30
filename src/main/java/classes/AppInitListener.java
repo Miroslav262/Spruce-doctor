@@ -266,7 +266,7 @@ public class AppInitListener implements ServletContextListener {
                     e
             );
         }
-
+/*
         // Test all indices
         TestIndexes testIndexes = new TestIndexes(
                 app.get(IEarthEngineService.class),
@@ -274,6 +274,8 @@ public class AppInitListener implements ServletContextListener {
         );
 
         testIndexes.testAllParallel();
+*/
+
     }
 
     private void closeTasks() {
