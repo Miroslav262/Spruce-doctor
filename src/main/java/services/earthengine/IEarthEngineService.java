@@ -1,7 +1,6 @@
 package services.earthengine;
 
-import dataaccess.model.EarthEngineOperationStatus;
-import services.earthengine.model.NdmiAnalysisParameters;
+import services.earthengine.model.AnalysisParameters;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,8 +11,8 @@ public interface IEarthEngineService {
 
     String startAnalysis(String geoJson) throws Exception;
 
-    InputStream computeNdmi(NdmiAnalysisParameters parameters) throws Exception;
-    InputStream computeNdvi(NdmiAnalysisParameters parameters) throws Exception;
-    InputStream computePri(NdmiAnalysisParameters parameters) throws Exception;
-    InputStream computeCiRedEdge(NdmiAnalysisParameters parameters) throws Exception;
+    InputStream computeNdmi(AnalysisParameters parameters) throws Exception;
+    InputStream computeNdvi(AnalysisParameters parameters) throws Exception;
+    InputStream computePri(AnalysisParameters parameters) throws Exception;
+    InputStream computeCiRedEdge(AnalysisParameters parameters) throws Exception;
 }

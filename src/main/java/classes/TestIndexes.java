@@ -2,7 +2,7 @@ package classes;
 
 import configuration.Configurator;
 import services.earthengine.IEarthEngineService;
-import services.earthengine.model.NdmiAnalysisParameters;
+import services.earthengine.model.AnalysisParameters;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -94,8 +94,8 @@ public class TestIndexes {
                     "Starting " + indexName + " computation..."
             );
 
-            NdmiAnalysisParameters parameters =
-                    new NdmiAnalysisParameters(
+            AnalysisParameters parameters =
+                    new AnalysisParameters(
                             TEST_GEO_JSON,
                             LocalDate.of(2026, 5, 1),
                             LocalDate.of(2026, 5, 31),
@@ -136,7 +136,7 @@ public class TestIndexes {
     @FunctionalInterface
     private interface IndexComputation {
         InputStream compute(
-                NdmiAnalysisParameters parameters
+                AnalysisParameters parameters
         ) throws Exception;
     }
 }

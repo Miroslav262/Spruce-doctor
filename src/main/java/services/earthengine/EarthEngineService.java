@@ -4,9 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import configuration.Configurator;
-import dataaccess.model.EarthEngineOperationStatus;
 import services.earthengine.expression.IEarthEngineExpressionBuilder;
-import services.earthengine.model.NdmiAnalysisParameters;
+import services.earthengine.model.AnalysisParameters;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -46,7 +45,7 @@ public class EarthEngineService implements IEarthEngineService{
 
     @Override
     public InputStream computeNdmi(
-            NdmiAnalysisParameters parameters
+            AnalysisParameters parameters
     ) throws Exception {
 
         String expressionJson =
@@ -57,7 +56,7 @@ public class EarthEngineService implements IEarthEngineService{
 
     @Override
     public InputStream computeNdvi(
-            NdmiAnalysisParameters parameters
+            AnalysisParameters parameters
     ) throws Exception {
 
         String expressionJson =
@@ -67,13 +66,13 @@ public class EarthEngineService implements IEarthEngineService{
     }
 
     @Override
-    public InputStream computePri(NdmiAnalysisParameters parameters) throws Exception {
+    public InputStream computePri(AnalysisParameters parameters) throws Exception {
         String expressionJson = expressionBuilder.buildPriExpression(parameters);
         return computeIndex(expressionJson, "PRI");
     }
     @Override
     public InputStream computeCiRedEdge(
-            NdmiAnalysisParameters parameters
+            AnalysisParameters parameters
     ) throws Exception {
 
         String expressionJson =

@@ -1,64 +1,224 @@
+
 package services.analysis;
 
 import dataaccess.model.AnalysisStatus;
 import dataaccess.model.AnalysisTask;
-import dataaccess.repository.IAnalysisResultStorage;
+import dataaccess.model.AnalysisResult;
+
 import dataaccess.repository.IAnalysisTaskRepository;
+import dataaccess.repository.IAnalysisResultRepository;
+import dataaccess.repository.IAnalysisResultStorage;
+
+import services.earthengine.model.AnalysisParameters;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+
+import java.sql.SQLException;
+
+import java.time.OffsetDateTime;
+
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
-public class AnalysisService implements IAnalysisService{
+public class AnalysisService implements IAnalysisService {
 
-    private final IAnalysisTaskRepository repository;
-    private final IGeoJsonValidationService validationService;
-    private final IAnalysisTaskProcessor processor;
+    private final IAnalysisTaskRepository taskRepository;
+    private final IAnalysisResultRepository resultRepository;
     private final IAnalysisResultStorage resultStorage;
 
+    private final IGeoJsonValidationService validationService;
+    private final IAnalysisTaskProcessor processor;
+
     public AnalysisService(
-            IAnalysisTaskRepository repository,
+            IAnalysisTaskRepository taskRepository,
+            IAnalysisResultRepository resultRepository,
+            IAnalysisResultStorage resultStorage,
             IGeoJsonValidationService validationService,
-            IAnalysisTaskProcessor processor,
-            IAnalysisResultStorage resultStorage
+            IAnalysisTaskProcessor processor
     ) {
-        this.repository = repository;
+        this.taskRepository = taskRepository;
+        this.resultRepository = resultRepository;
+        this.resultStorage = resultStorage;
         this.validationService = validationService;
         this.processor = processor;
-        this.resultStorage = resultStorage;
     }
 
-    public UUID createAnalysis(String geoJson) throws Exception {
+    @Override
+    public UUID createAnalysis(
+            AnalysisParameters parameters
+    ) throws Exception {
 
-        validationService.validate(geoJson);
-
-        AnalysisTask task = new AnalysisTask(geoJson);
-
-        repository.save(task);
-
-        try {
-            processor.submit(task.getId());
-        } catch (Exception e) {
-            task.setStatus(AnalysisStatus.FAILED);
-            task.setErrorMessage(
-                    "Failed to submit analysis: " + e.getMessage()
+        if (parameters == null) {
+            throw new IllegalArgumentException(
+                    "Analysis parameters cannot be null"
             );
-            repository.save(task);
+        }
+
+        validationService.validate(parameters.getGeoJson());
+
+        if (parameters.getDateStart() == null
+                || parameters.getDateEnd() == null
+                || parameters.getDateStart().isAfter(
+                parameters.getDateEnd()
+        )) {
+
+            throw new IllegalArgumentException(
+                    "Invalid analysis date range"
+            );
+        }
+
+        if (parameters.getCloudMax() < 0
+                || parameters.getCloudMax() > 100) {
+
+            throw new IllegalArgumentException(
+                    "Cloud percentage must be between 0 and 100"
+            );
+        }
+
+        UUID taskId = UUID.randomUUID();
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        AnalysisTask task = new AnalysisTask(
+                taskId,
+                parameters.getGeoJson(),
+                parameters.getDateStart(),
+                parameters.getDateEnd(),
+                parameters.getCloudMax(),
+                AnalysisStatus.PENDING,
+                null,
+                now,
+                now
+        );
+
+        System.out.println("Saving analysis task: " + taskId);
+
+        taskRepository.save(task);
+
+        System.out.println("Analysis task saved successfully: " + taskId);
+        try {
+            processor.submit(taskId);
+
+        } catch (RuntimeException e) {
+
+            try {
+                taskRepository.updateStatus(
+                        taskId,
+                        AnalysisStatus.FAILED,
+                        "Failed to submit analysis: " + e.getMessage()
+                );
+            } catch (SQLException updateException) {
+                e.addSuppressed(updateException);
+            }
 
             throw e;
         }
 
-        return task.getId();
-    }
-
-    public Optional<AnalysisTask> getAnalysis(UUID id) {
-        return repository.findById(id);
+        return taskId;
     }
 
     @Override
-    public void deleteAnalysis(UUID id) throws IOException {
+    public Optional<AnalysisTask> getAnalysis(
+            UUID id
+    ) throws SQLException {
 
-        Optional<AnalysisTask> optionalTask = repository.findById(id);
+        return taskRepository.findById(id);
+    }
+
+    @Override
+    public List<AnalysisResult> getAnalysisResults(
+            UUID taskId
+    ) throws SQLException {
+
+        requireTaskExists(taskId);
+
+        return resultRepository.findByTaskId(taskId);
+    }
+
+    @Override
+    public Optional<InputStream> getAnalysisResult(
+            UUID taskId,
+            String indexName
+    ) throws SQLException, IOException {
+
+        requireTaskExists(taskId);
+
+        Optional<AnalysisResult> result =
+                resultRepository.findByTaskIdAndIndex(
+                        taskId,
+                        indexName
+                );
+
+        if (result.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(
+                resultStorage.open(taskId, indexName)
+        );
+    }
+
+    @Override
+    public void writeResultsArchive(
+            UUID taskId,
+            OutputStream outputStream
+    ) throws Exception {
+
+        requireTaskExists(taskId);
+
+        if (outputStream == null) {
+            throw new IllegalArgumentException(
+                    "Output stream cannot be null"
+            );
+        }
+
+        List<AnalysisResult> results =
+                resultRepository.findByTaskId(taskId);
+
+        if (results.isEmpty()) {
+            throw new IllegalStateException(
+                    "Analysis results are not available"
+            );
+        }
+
+        ZipOutputStream zipOutputStream =
+                new ZipOutputStream(outputStream);
+
+        for (AnalysisResult result : results) {
+
+            String indexName = result.getIndexName();
+
+            try (InputStream input =
+                         resultStorage.open(taskId, indexName)) {
+
+                ZipEntry entry = new ZipEntry(
+                        result.getFileName()
+                );
+
+                zipOutputStream.putNextEntry(entry);
+
+                input.transferTo(zipOutputStream);
+
+                zipOutputStream.closeEntry();
+            }
+        }
+
+        zipOutputStream.finish();
+        zipOutputStream.flush();
+    }
+
+    @Override
+    public void deleteAnalysis(
+            UUID id
+    ) throws SQLException, IOException {
+
+        Optional<AnalysisTask> optionalTask =
+                taskRepository.findById(id);
 
         if (optionalTask.isEmpty()) {
             return;
@@ -72,8 +232,21 @@ public class AnalysisService implements IAnalysisService{
             );
         }
 
-        resultStorage.delete(id);
+        resultStorage.deleteAll(id);
 
-        repository.delete(id);
+        resultRepository.deleteByTaskId(id);
+
+        taskRepository.delete(id);
+    }
+    private AnalysisTask requireTaskExists(
+            UUID taskId
+    ) throws SQLException {
+
+        return taskRepository.findById(taskId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Analysis task not found: " + taskId
+                        )
+                );
     }
 }

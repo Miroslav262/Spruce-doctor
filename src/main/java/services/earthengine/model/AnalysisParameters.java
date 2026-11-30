@@ -2,14 +2,14 @@ package services.earthengine.model;
 
 import java.time.LocalDate;
 
-public class NdmiAnalysisParameters {
+public class AnalysisParameters {
 
     private final String geoJson;
     private final LocalDate dateStart;
     private final LocalDate dateEnd;
     private final double cloudMax;
 
-    public NdmiAnalysisParameters(
+    public AnalysisParameters(
             String geoJson,
             LocalDate dateStart,
             LocalDate dateEnd,

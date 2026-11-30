@@ -3,12 +3,12 @@ package presentation.commands;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import presentation.dto.ApiResponseWriter;
+
 import presentation.routing.IApiRouter;
 import services.analysis.IAnalysisService;
 
-import java.util.Map;
-import java.util.Optional;
+import java.io.IOException;
+import java.sql.SQLException;
 import java.util.UUID;
 
 public class DeleteAnalysisCommand implements ICommand {
@@ -23,41 +23,65 @@ public class DeleteAnalysisCommand implements ICommand {
     public void execute(
             HttpServletRequest request,
             HttpServletResponse response
-    ) throws Exception {
+    ) throws SQLException, IOException {
 
-        Map<String, String> parameters =
-                IApiRouter.getPathParameters(request);
+        String id = IApiRouter.getPathParameters(request).get("id");
 
         UUID taskId;
 
         try {
-            taskId = UUID.fromString(parameters.get("id"));
+            taskId = UUID.fromString(id);
         } catch (IllegalArgumentException | NullPointerException e) {
-            ApiResponseWriter.writeError(
+            writeError(
                     response,
                     HttpServletResponse.SC_BAD_REQUEST,
-                    "INVALID_ANALYSIS_ID",
+                    "INVALID_ID",
                     "Analysis ID must be a valid UUID"
             );
             return;
         }
 
-        Optional<?> task = analysisService.getAnalysis(taskId);
-
-        if (task.isEmpty()) {
-            ApiResponseWriter.writeError(
+        if (analysisService.getAnalysis(taskId).isEmpty()) {
+            writeError(
                     response,
                     HttpServletResponse.SC_NOT_FOUND,
                     "ANALYSIS_NOT_FOUND",
-                    "Analysis task not found"
+                    "Analysis with the specified ID was not found"
             );
             return;
         }
 
-        analysisService.deleteAnalysis(taskId);
+        try {
+            analysisService.deleteAnalysis(taskId);
 
-        response.setStatus(
-                HttpServletResponse.SC_NO_CONTENT
-        );
+            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+
+        } catch (IllegalStateException e) {
+            writeError(
+                    response,
+                    HttpServletResponse.SC_CONFLICT,
+                    "ANALYSIS_IS_PROCESSING",
+                    e.getMessage()
+            );
+        }
+    }
+
+    private void writeError(
+            HttpServletResponse response,
+            int status,
+            String error,
+            String message
+    ) throws IOException {
+
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+
+        response.getWriter().write("""
+                {
+                    "error": "%s",
+                    "message": "%s"
+                }
+                """.formatted(error, message));
     }
 }

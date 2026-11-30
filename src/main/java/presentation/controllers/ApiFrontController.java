@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import presentation.routing.ApiRouter;
+import presentation.routing.IApiRouter;
 
 import java.io.IOException;
 
@@ -16,7 +17,7 @@ import java.io.IOException;
 )
 public class ApiFrontController extends HttpServlet {
 
-    private ApiRouter router;
+    private IApiRouter router;
 
     @Override
     public void init() throws ServletException {
@@ -33,7 +34,7 @@ public class ApiFrontController extends HttpServlet {
         }
 
         try {
-            router = app.get(ApiRouter.class);
+            router = app.get(IApiRouter.class);
         } catch (Exception e) {
             throw new ServletException(
                     "Failed to initialize API router",
@@ -52,7 +53,7 @@ public class ApiFrontController extends HttpServlet {
     protected void service(
             HttpServletRequest request,
             HttpServletResponse response
-    ) throws ServletException, IOException {
+    ) throws IOException {
 
         request.setCharacterEncoding("UTF-8");
         response.setCharacterEncoding("UTF-8");
@@ -61,6 +62,11 @@ public class ApiFrontController extends HttpServlet {
             router.route(request, response);
 
         } catch (Exception e) {
+
+            System.err.println("========== API REQUEST ERROR ==========");
+            e.printStackTrace(System.err);
+            System.err.println("========================================");
+
             getServletContext().log(
                     "API request processing error",
                     e

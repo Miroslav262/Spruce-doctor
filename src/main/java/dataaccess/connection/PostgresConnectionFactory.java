@@ -21,10 +21,11 @@ public class PostgresConnectionFactory
 
     @Override
     public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(
-                url,
-                username,
-                password
-        );
+        try {
+            Class.forName("org.postgresql.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("PostgreSQL JDBC Driver not found", e);
+        }
+        return DriverManager.getConnection(url, username, password);
     }
 }

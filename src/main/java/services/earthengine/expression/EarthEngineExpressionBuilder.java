@@ -4,7 +4,7 @@ package services.earthengine.expression;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import configuration.Configurator;
-import services.earthengine.model.NdmiAnalysisParameters;
+import services.earthengine.model.AnalysisParameters;
 
 import java.io.IOException;
 import java.net.URI;
@@ -32,25 +32,25 @@ public class EarthEngineExpressionBuilder implements IEarthEngineExpressionBuild
     }
 
     @Override
-    public String buildNdmiExpression(NdmiAnalysisParameters parameters) throws Exception {
+    public String buildNdmiExpression(AnalysisParameters parameters) throws Exception {
         return buildExpression(parameters, configuration.NDMI_BUILDER_URL);
     }
 
     @Override
-    public String buildNdviExpression(NdmiAnalysisParameters parameters) throws Exception {
+    public String buildNdviExpression(AnalysisParameters parameters) throws Exception {
         return buildExpression(parameters, configuration.NDVI_BUILDER_URL);
     }
     @Override
-    public String buildPriExpression(NdmiAnalysisParameters parameters) throws Exception {
+    public String buildPriExpression(AnalysisParameters parameters) throws Exception {
         return buildExpression(parameters, configuration.PRI_BUILDER_URL);
     }
     @Override
-    public String buildCiRedEdgeExpression(NdmiAnalysisParameters parameters) throws Exception {
+    public String buildCiRedEdgeExpression(AnalysisParameters parameters) throws Exception {
         return buildExpression(parameters, configuration.CI_RED_EDGE_BUILDER_URL);
     }
 
     private String buildExpression(
-            NdmiAnalysisParameters parameters,
+            AnalysisParameters parameters,
             String builderUrl
     ) throws Exception {
 
@@ -89,7 +89,7 @@ public class EarthEngineExpressionBuilder implements IEarthEngineExpressionBuild
     }
 
     private void validateParameters(
-            NdmiAnalysisParameters parameters
+            AnalysisParameters parameters
     ) {
 
         if (parameters == null) {

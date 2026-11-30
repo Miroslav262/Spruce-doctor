@@ -1,3 +1,4 @@
+
 package dataaccess.repository;
 
 import java.io.IOException;
@@ -6,13 +7,24 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Set;
 import java.util.UUID;
 
-public class DiskAnalysisResultStorage implements IAnalysisResultStorage {
+public class DiskAnalysisResultStorage
+        implements IAnalysisResultStorage {
+
+    private static final Set<String> ALLOWED_INDEXES = Set.of(
+            "NDVI",
+            "NDMI",
+            "PRI",
+            "CIrededge"
+    );
 
     private final Path storageDirectory;
 
-    public DiskAnalysisResultStorage(Path storageDirectory) throws IOException {
+    public DiskAnalysisResultStorage(Path storageDirectory)
+            throws IOException {
+
         this.storageDirectory = storageDirectory
                 .toAbsolutePath()
                 .normalize();
@@ -21,14 +33,23 @@ public class DiskAnalysisResultStorage implements IAnalysisResultStorage {
     }
 
     @Override
-    public Path save(UUID analysisId, InputStream inputStream)
-            throws IOException {
+    public void save(
+            UUID taskId,
+            String indexName,
+            InputStream inputStream
+    ) throws IOException {
 
-        Path resultPath = getResultPath(analysisId);
+        if (inputStream == null) {
+            throw new IllegalArgumentException(
+                    "Input stream cannot be null"
+            );
+        }
+
+        Path resultPath = getResultPath(taskId, indexName);
 
         Path temporaryPath = Files.createTempFile(
                 storageDirectory,
-                analysisId.toString(),
+                taskId + "_" + indexName + "_",
                 ".tmp"
         );
 
@@ -39,22 +60,7 @@ public class DiskAnalysisResultStorage implements IAnalysisResultStorage {
                     StandardCopyOption.REPLACE_EXISTING
             );
 
-            try {
-                Files.move(
-                        temporaryPath,
-                        resultPath,
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING
-                );
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(
-                        temporaryPath,
-                        resultPath,
-                        StandardCopyOption.REPLACE_EXISTING
-                );
-            }
-
-            return resultPath;
+            moveFile(temporaryPath, resultPath);
 
         } finally {
             Files.deleteIfExists(temporaryPath);
@@ -62,32 +68,111 @@ public class DiskAnalysisResultStorage implements IAnalysisResultStorage {
     }
 
     @Override
-    public InputStream open(UUID analysisId) throws IOException {
-        Path resultPath = getResultPath(analysisId);
+    public InputStream open(
+            UUID taskId,
+            String indexName
+    ) throws IOException {
 
-        if (!Files.isRegularFile(resultPath) || !Files.isReadable(resultPath)) {
-            throw new IOException("Analysis result file not found: " + analysisId);
+        Path resultPath = getResultPath(taskId, indexName);
+
+        if (!Files.isRegularFile(resultPath)
+                || !Files.isReadable(resultPath)) {
+
+            throw new IOException(
+                    "Analysis result file not found: "
+                            + taskId + ", index: " + indexName
+            );
         }
 
         return Files.newInputStream(resultPath);
     }
 
     @Override
-    public boolean exists(UUID analysisId) {
-        Path resultPath = getResultPath(analysisId);
+    public boolean exists(
+            UUID taskId,
+            String indexName
+    ) {
+
+        Path resultPath;
+
+        try {
+            resultPath = getResultPath(taskId, indexName);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
 
         return Files.isRegularFile(resultPath)
                 && Files.isReadable(resultPath);
     }
 
     @Override
-    public void delete(UUID analysisId) throws IOException {
-        Files.deleteIfExists(getResultPath(analysisId));
+    public void delete(
+            UUID taskId,
+            String indexName
+    ) throws IOException {
+
+        Files.deleteIfExists(
+                getResultPath(taskId, indexName)
+        );
     }
 
-    private Path getResultPath(UUID analysisId) {
-        return storageDirectory
-                .resolve(analysisId + ".tif")
-                .normalize();
+    @Override
+    public void deleteAll(UUID taskId) throws IOException {
+
+        for (String indexName : ALLOWED_INDEXES) {
+            delete(taskId, indexName);
+        }
+    }
+
+    private Path getResultPath(
+            UUID taskId,
+            String indexName
+    ) {
+
+        if (taskId == null) {
+            throw new IllegalArgumentException(
+                    "Task ID cannot be null"
+            );
+        }
+
+        validateIndexName(indexName);
+
+        String fileName = taskId + "_" + indexName + ".tif";
+
+        return storageDirectory.resolve(fileName);
+    }
+
+    private void validateIndexName(String indexName) {
+
+        if (indexName == null
+                || !ALLOWED_INDEXES.contains(indexName)) {
+
+            throw new IllegalArgumentException(
+                    "Unsupported index: " + indexName
+            );
+        }
+    }
+
+    private void moveFile(
+            Path source,
+            Path target
+    ) throws IOException {
+
+        try {
+            Files.move(
+                    source,
+                    target,
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+            );
+
+        } catch (AtomicMoveNotSupportedException e) {
+
+            Files.move(
+                    source,
+                    target,
+                    StandardCopyOption.REPLACE_EXISTING
+            );
+        }
     }
 }
