@@ -195,7 +195,8 @@ public class AppInitListener implements ServletContextListener {
             throw new RuntimeException("Не удалось инициализировать приложение", e);
         }
         TestIndexes testIndexes = new TestIndexes(
-                app.get(IEarthEngineService.class)
+                app.get(IEarthEngineService.class),
+                app.get(Configurator.class)
         );
         testIndexes.testAllParallel();
     }

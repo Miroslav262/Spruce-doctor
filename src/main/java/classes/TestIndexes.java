@@ -1,5 +1,6 @@
 package classes;
 
+import configuration.Configurator;
 import services.earthengine.IEarthEngineService;
 import services.earthengine.model.NdmiAnalysisParameters;
 
@@ -16,6 +17,7 @@ import java.util.concurrent.Executors;
 public class TestIndexes {
 
     private final IEarthEngineService earthEngineService;
+    private final Configurator configurator;
 
     private static final String TEST_GEO_JSON = """
             {
@@ -36,7 +38,8 @@ public class TestIndexes {
             }
             """;
 
-    public TestIndexes(IEarthEngineService earthEngineService) {
+    public TestIndexes(IEarthEngineService earthEngineService, Configurator configurator) {
+        this.configurator = configurator;
         this.earthEngineService = earthEngineService;
     }
 
@@ -102,7 +105,7 @@ public class TestIndexes {
             try (InputStream result = computation.compute(parameters)) {
 
                 Path outputDirectory = Path.of(
-                        "D:", "Spruce_Doctor", "API", "volume"
+                        configurator.ANALYSIS_STORAGE_PATH
                 );
 
                 Files.createDirectories(outputDirectory);
