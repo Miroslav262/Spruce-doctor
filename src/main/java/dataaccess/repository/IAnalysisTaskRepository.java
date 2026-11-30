@@ -1,18 +1,26 @@
 package dataaccess.repository;
 
 import dataaccess.model.AnalysisTask;
+import dataaccess.model.AnalysisStatus;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface IAnalysisTaskRepository {
 
-    void save(AnalysisTask task);
+    void save(AnalysisTask task) throws SQLException;
 
-    Optional<AnalysisTask> findById(UUID id);
+    Optional<AnalysisTask> findById(UUID id) throws SQLException;
 
-    List<AnalysisTask> findAll();
+    List<AnalysisTask> findAll() throws SQLException;
 
-    void delete(UUID id);
+    void updateStatus(
+            UUID id,
+            AnalysisStatus status,
+            String errorMessage
+    ) throws SQLException;
+
+    void delete(UUID id) throws SQLException;
 }

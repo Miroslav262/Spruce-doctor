@@ -1,80 +1,78 @@
 package dataaccess.model;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 public class AnalysisTask {
 
     private final UUID id;
-    private AnalysisStatus status;
+    private final String geoJson;
+    private final LocalDate dateStart;
+    private final LocalDate dateEnd;
+    private final double cloudMax;
 
-    private String geoJson;
-    private String earthEngineOperation;
-    private String resultPath;
+    private AnalysisStatus status;
     private String errorMessage;
 
-    private final LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private final OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
 
-    public AnalysisTask(String geoJson) {
-        this.id = UUID.randomUUID();
+    public AnalysisTask(
+            UUID id,
+            String geoJson,
+            LocalDate dateStart,
+            LocalDate dateEnd,
+            double cloudMax,
+            AnalysisStatus status,
+            String errorMessage,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt
+    ) {
+        this.id = id;
         this.geoJson = geoJson;
-
-        this.status = AnalysisStatus.PENDING;
-
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = createdAt;
+        this.dateStart = dateStart;
+        this.dateEnd = dateEnd;
+        this.cloudMax = cloudMax;
+        this.status = status;
+        this.errorMessage = errorMessage;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
     public UUID getId() {
         return id;
     }
 
-    public AnalysisStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(AnalysisStatus status) {
-        this.status = status;
-        this.updatedAt = LocalDateTime.now();
-    }
-
     public String getGeoJson() {
         return geoJson;
     }
 
-    public String getEarthEngineOperation() {
-        return earthEngineOperation;
+    public LocalDate getDateStart() {
+        return dateStart;
     }
 
-    public void setEarthEngineOperation(String operation) {
-        this.earthEngineOperation = operation;
-        this.updatedAt = LocalDateTime.now();
+    public LocalDate getDateEnd() {
+        return dateEnd;
     }
 
-    public String getResultPath() {
-        return resultPath;
+    public double getCloudMax() {
+        return cloudMax;
     }
 
-    public void setResultPath(String resultPath) {
-        this.resultPath = resultPath;
-        this.updatedAt = LocalDateTime.now();
+    public AnalysisStatus getStatus() {
+        return status;
     }
 
     public String getErrorMessage() {
         return errorMessage;
     }
 
-    public void setErrorMessage(String errorMessage) {
-        this.errorMessage = errorMessage;
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public LocalDateTime getCreatedAt() {
+    public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public LocalDateTime getUpdatedAt() {
+    public OffsetDateTime getUpdatedAt() {
         return updatedAt;
     }
 }

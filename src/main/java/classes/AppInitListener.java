@@ -1,10 +1,9 @@
 package classes;
 
 import configuration.Configurator;
-import dataaccess.repository.DiskAnalysisResultStorage;
-import dataaccess.repository.IAnalysisResultStorage;
-import dataaccess.repository.IAnalysisTaskRepository;
-import dataaccess.repository.InMemoryAnalysisTaskRepository;
+import dataaccess.connection.IDbConnectionFactory;
+import dataaccess.connection.PostgresConnectionFactory;
+import dataaccess.repository.*;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
@@ -18,14 +17,7 @@ import services.analysis.*;
 import services.earthengine.*;
 import services.earthengine.expression.IEarthEngineExpressionBuilder;
 import services.earthengine.expression.EarthEngineExpressionBuilder;
-import services.earthengine.model.NdmiAnalysisParameters;
-
-import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.time.LocalDate;
-
 
 @WebListener
 public class AppInitListener implements ServletContextListener {
@@ -71,11 +63,23 @@ public class AppInitListener implements ServletContextListener {
                             app.get(Configurator.class)
                     )
             );
+
+
+
+            app.addSingleton(IDbConnectionFactory.class, new PostgresConnectionFactory(app.get(Configurator.class)));
+
+
             // Repository
             app.addSingleton(
                     IAnalysisTaskRepository.class,
-                    new InMemoryAnalysisTaskRepository()
+                    new AnalysisTaskRepository(app.get(IDbConnectionFactory.class))
             );
+            app.addSingleton(
+                    IAnalysisResultRepository.class,
+                    new AnalysisResultRepository(app.get(IDbConnectionFactory.class))
+            );
+
+
 
             app.addSingleton(
                     IGeoJsonValidationService.class,

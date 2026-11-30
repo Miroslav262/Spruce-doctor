@@ -28,6 +28,15 @@ public class Configurator {
     public final String CI_RED_EDGE_BUILDER_URL =
             System.getenv("CI_RED_EDGE_BUILDER_URL");
 
+    public final String DB_URL =
+            System.getenv("DB_URL");
+    public final String DB_USERNAME =
+            System.getenv("DB_USERNAME");
+    public final String DB_PASSWORD =
+            System.getenv("DB_PASSWORD");
+
+
+
     public final int MAX_GEOJSON_SIZE = 50 * 1024 * 1024;
 
 }
