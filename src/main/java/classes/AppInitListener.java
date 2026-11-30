@@ -197,10 +197,7 @@ public class AppInitListener implements ServletContextListener {
         TestIndexes testIndexes = new TestIndexes(
                 app.get(IEarthEngineService.class)
         );
-        testIndexes.testNDMI();
-        testIndexes.testNDVI();
-        testIndexes.testPRI();
-        testIndexes.testCiRedEdge();
+        testIndexes.testAllParallel();
     }
 
     private void closeTasks() {

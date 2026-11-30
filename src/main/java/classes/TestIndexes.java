@@ -8,6 +8,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class TestIndexes {
 
@@ -52,10 +56,40 @@ public class TestIndexes {
         testIndex("CIrededge", earthEngineService::computeCiRedEdge);
     }
 
-    private void testIndex(String indexName, IndexComputation computation) {
+    public void testAllParallel() {
+
+        ExecutorService executor = Executors.newFixedThreadPool(4);
 
         try {
-            System.out.println("Starting " + indexName + " computation...");
+            System.out.println("Starting parallel index computation...");
+
+            List<CompletableFuture<Void>> tasks = List.of(
+                    CompletableFuture.runAsync(this::testNDMI, executor),
+                    CompletableFuture.runAsync(this::testNDVI, executor),
+                    CompletableFuture.runAsync(this::testPRI, executor),
+                    CompletableFuture.runAsync(this::testCiRedEdge, executor)
+            );
+
+            CompletableFuture.allOf(
+                    tasks.toArray(new CompletableFuture[0])
+            ).join();
+
+            System.out.println("All index computations completed!");
+
+        } finally {
+            executor.shutdown();
+        }
+    }
+
+    private void testIndex(
+            String indexName,
+            IndexComputation computation
+    ) {
+
+        try {
+            System.out.println(
+                    "Starting " + indexName + " computation..."
+            );
 
             NdmiAnalysisParameters parameters =
                     new NdmiAnalysisParameters(
@@ -67,9 +101,15 @@ public class TestIndexes {
 
             try (InputStream result = computation.compute(parameters)) {
 
-                Path outputPath = Path.of(
+                Path outputDirectory = Path.of(
+                        "D:", "Spruce_Doctor", "API", "volume"
+                );
+
+                Files.createDirectories(outputDirectory);
+
+                Path outputPath = outputDirectory.resolve(
                         indexName.toLowerCase() + "-test.tif"
-                ).toAbsolutePath();
+                );
 
                 Files.copy(
                         result,
@@ -83,13 +123,17 @@ public class TestIndexes {
             }
 
         } catch (Exception e) {
-            System.err.println(indexName + " computation failed!");
+            System.err.println(
+                    indexName + " computation failed!"
+            );
             e.printStackTrace();
         }
     }
 
     @FunctionalInterface
     private interface IndexComputation {
-        InputStream compute(NdmiAnalysisParameters parameters) throws Exception;
+        InputStream compute(
+                NdmiAnalysisParameters parameters
+        ) throws Exception;
     }
 }
