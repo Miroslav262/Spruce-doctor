@@ -1,6 +1,7 @@
 
 package services.analysis;
 
+import dataaccess.model.AnalysisPage;
 import dataaccess.model.AnalysisTask;
 import dataaccess.model.AnalysisResult;
 import services.earthengine.model.AnalysisParameters;
@@ -40,4 +41,9 @@ public interface IAnalysisService {
     void deleteAnalysis(
             UUID id
     ) throws SQLException, IOException;
+
+    AnalysisPage getAnalyses(
+            int page,
+            int pageSize
+    ) throws Exception;
 }

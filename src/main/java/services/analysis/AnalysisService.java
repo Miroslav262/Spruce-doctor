@@ -1,6 +1,8 @@
 
 package services.analysis;
 
+import configuration.Configurator;
+import dataaccess.model.AnalysisPage;
 import dataaccess.model.AnalysisStatus;
 import dataaccess.model.AnalysisTask;
 import dataaccess.model.AnalysisResult;
@@ -34,18 +36,22 @@ public class AnalysisService implements IAnalysisService {
     private final IGeoJsonValidationService validationService;
     private final IAnalysisTaskProcessor processor;
 
+    private final Configurator configurator;
+
     public AnalysisService(
             IAnalysisTaskRepository taskRepository,
             IAnalysisResultRepository resultRepository,
             IAnalysisResultStorage resultStorage,
             IGeoJsonValidationService validationService,
-            IAnalysisTaskProcessor processor
+            IAnalysisTaskProcessor processor,
+            Configurator configurator
     ) {
         this.taskRepository = taskRepository;
         this.resultRepository = resultRepository;
         this.resultStorage = resultStorage;
         this.validationService = validationService;
         this.processor = processor;
+        this.configurator = configurator;
     }
 
     @Override
@@ -248,5 +254,46 @@ public class AnalysisService implements IAnalysisService {
                                 "Analysis task not found: " + taskId
                         )
                 );
+    }
+
+    @Override
+    public AnalysisPage getAnalyses(
+            int page,
+            int pageSize
+    ) throws Exception {
+
+        if (page < 1) {
+            throw new IllegalArgumentException(
+                    "Page must be greater than zero"
+            );
+        }
+
+        if (pageSize < 1 || pageSize > configurator.MAX_PAGE_SIZE) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and "
+                            + configurator.MAX_PAGE_SIZE
+            );
+        }
+
+        List<AnalysisTask> tasks = taskRepository.findPage(
+                page,
+                pageSize
+        );
+
+        long totalItems = taskRepository.count();
+
+        long totalPages = totalItems / pageSize;
+
+        if (totalItems % pageSize != 0) {
+            totalPages++;
+        }
+
+        return new AnalysisPage(
+                tasks,
+                page,
+                pageSize,
+                totalItems,
+                totalPages
+        );
     }
 }

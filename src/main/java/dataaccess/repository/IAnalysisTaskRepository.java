@@ -23,4 +23,11 @@ public interface IAnalysisTaskRepository {
     ) throws SQLException;
 
     void delete(UUID id) throws SQLException;
+
+    List<AnalysisTask> findPage(
+            int page,
+            int pageSize
+    ) throws SQLException;
+
+    long count() throws SQLException;
 }

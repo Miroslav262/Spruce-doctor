@@ -176,4 +176,64 @@ public class AnalysisTaskRepository
                 )
         );
     }
+    @Override
+    public List<AnalysisTask> findPage(
+            int page,
+            int pageSize
+    ) throws SQLException {
+
+        if (page < 1 || pageSize < 1) {
+            throw new IllegalArgumentException(
+                    "Page and page size must be greater than zero"
+            );
+        }
+
+        long offset = (long) (page - 1) * pageSize;
+
+        String sql = """
+            SELECT *
+            FROM analysis_tasks
+            ORDER BY created_at DESC
+            LIMIT ?
+            OFFSET ?
+            """;
+
+        List<AnalysisTask> tasks = new ArrayList<>();
+
+        try (
+                Connection connection = connectionFactory.getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
+        ) {
+            statement.setInt(1, pageSize);
+            statement.setLong(2, offset);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    tasks.add(mapTask(resultSet));
+                }
+            }
+        }
+
+        return tasks;
+    }
+    @Override
+    public long count() throws SQLException {
+
+        String sql = """
+            SELECT COUNT(*)
+            FROM analysis_tasks
+            """;
+
+        try (
+                Connection connection = connectionFactory.getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql);
+                ResultSet resultSet = statement.executeQuery()
+        ) {
+            resultSet.next();
+
+            return resultSet.getLong(1);
+        }
+    }
 }

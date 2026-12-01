@@ -128,7 +128,8 @@ public class AppInitListener implements ServletContextListener {
                             app.get(IAnalysisResultRepository.class),
                             app.get(IAnalysisResultStorage.class),
                             app.get(IGeoJsonValidationService.class),
-                            app.get(IAnalysisTaskProcessor.class)
+                            app.get(IAnalysisTaskProcessor.class),
+                            app.get(Configurator.class)
                     )
             );
 
@@ -174,6 +175,12 @@ public class AppInitListener implements ServletContextListener {
                             app.get(IAnalysisService.class)
                     )
             );
+            app.addSingleton(
+                    GetAnalysesCommand.class,
+                    new GetAnalysesCommand(
+                            app.get(IAnalysisService.class)
+                    )
+            );
 
             // API Router
             app.addSingleton(
@@ -203,6 +210,11 @@ public class AppInitListener implements ServletContextListener {
                                     "GET",
                                     "/analysis/{id}",
                                     app.get(GetAnalysisCommand.class)
+                            )
+                            .register(
+                                    "GET",
+                                    "/analysis",
+                                    app.get(GetAnalysesCommand.class)
                             )
                             .register(
                                     "DELETE",
