@@ -79,16 +79,12 @@ public class OpenApiConfiguration {
                                 .addParametersItem(queryParameter(
                                         "page",
                                         "Номер страницы",
-                                        "integer",
-                                        "1",
-                                        false
+                                        "1"
                                 ))
                                 .addParametersItem(queryParameter(
                                         "pageSize",
                                         "Количество элементов на странице (от 1 до 100)",
-                                        "integer",
-                                        "10",
-                                        false
+                                        "10"
                                 ))
                                 .responses(new ApiResponses()
                                         .addApiResponse("200",
@@ -305,43 +301,36 @@ public class OpenApiConfiguration {
 
         ArraySchema coordinateSchema = new ArraySchema();
         coordinateSchema.description(
-                "Массив из двух чисел: [долгота, широта]"
+                "Координата в формате [долгота, широта]"
         );
         coordinateSchema.items(
                 new NumberSchema()
                         .format("double")
                         .description("Долгота или широта")
         );
-
         coordinateSchema.setMinItems(2);
         coordinateSchema.setMaxItems(2);
 
         ArraySchema linearRingSchema = new ArraySchema();
+        linearRingSchema.description(
+                "Замкнутый контур полигона. " +
+                        "Первая и последняя координаты должны совпадать"
+        );
         linearRingSchema.items(coordinateSchema);
-
-        linearRingSchema.example(List.of(
-                List.of(27.0, 53.7),
-                List.of(27.6, 53.7),
-                List.of(27.6, 54.1),
-                List.of(27.0, 54.1),
-                List.of(27.0, 53.7)
-        ));
+        linearRingSchema.setMinItems(4);
 
         ArraySchema polygonCoordinatesSchema = new ArraySchema();
+        polygonCoordinatesSchema.description(
+                "Массив контуров полигона. " +
+                        "Первый контур является внешней границей, " +
+                        "остальные при наличии обозначают отверстия"
+        );
         polygonCoordinatesSchema.items(linearRingSchema);
 
-
-        polygonCoordinatesSchema.example(List.of(
-                List.of(
-                        List.of(27.0, 53.7),
-                        List.of(27.6, 53.7),
-                        List.of(27.6, 54.1),
-                        List.of(27.0, 54.1),
-                        List.of(27.0, 53.7)
-                )
-        ));
-
-        geometrySchema.addProperties("coordinates", polygonCoordinatesSchema);
+        geometrySchema.addProperties(
+                "coordinates",
+                polygonCoordinatesSchema
+        );
 
         geoJsonSchema.addProperties("geometry", geometrySchema);
 
@@ -354,12 +343,33 @@ public class OpenApiConfiguration {
 
         ObjectSchema createRequest = new ObjectSchema();
 
+        String geoJsonExample = """
+        {
+          "type": "Feature",
+          "properties": {},
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [27.0, 53.7],
+                [27.6, 53.7],
+                [27.6, 54.1],
+                [27.0, 54.1],
+                [27.0, 53.7]
+              ]
+            ]
+          }
+        }
+        """.trim();
+
         createRequest.addProperties("geoJson",
-                geoJsonSchema.description(
-                        "GeoJSON выбранного лесного участка. "
-                                + "Ожидается объект Feature с геометрией Polygon. "
-                                + "Координаты указываются в порядке [долгота, широта]."
-                ));
+                new StringSchema()
+                        .description(
+                                "GeoJSON выбранного лесного участка " +
+                                        "в виде JSON-строки. Ожидается Feature " +
+                                        "с геометрией Polygon."
+                        )
+                        .example(geoJsonExample));
 
         createRequest.addProperties("dateStart",
                 new StringSchema()
@@ -378,7 +388,7 @@ public class OpenApiConfiguration {
                         .format("double")
                         .description("Максимально допустимая облачность в процентах")
                         .minimum(BigDecimal.valueOf(0))
-                        .maximum(BigDecimal.valueOf(100.0))
+                        .maximum(BigDecimal.valueOf(100))
                         .example(20.0));
 
         createRequest.addRequiredItem("geoJson");
@@ -477,20 +487,18 @@ public class OpenApiConfiguration {
     private static Parameter queryParameter(
             String name,
             String description,
-            String type,
-            String defaultValue,
-            boolean required
+            String defaultValue
     ) {
 
         Schema<?> schema = new Schema<>()
-                .type(type)
+                .type("integer")
                 ._default(Integer.parseInt(defaultValue));
 
         return new Parameter()
                 .name(name)
                 .in("query")
                 .description(description)
-                .required(required)
+                .required(false)
                 .schema(schema);
     }
 

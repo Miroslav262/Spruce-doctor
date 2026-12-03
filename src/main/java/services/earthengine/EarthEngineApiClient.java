@@ -44,25 +44,6 @@ public class EarthEngineApiClient implements IEarthEngineApiClient{
         return send(request);
     }
 
-    public String post(String endpoint, String jsonBody)
-            throws IOException, InterruptedException {
-
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + endpoint))
-                .header(
-                        "Authorization",
-                        "Bearer " + authService.getAccessToken()
-                )
-                .header("Content-Type", "application/json")
-                .header("Accept", "application/json")
-                .POST(
-                        HttpRequest.BodyPublishers.ofString(jsonBody)
-                )
-                .build();
-
-        return send(request);
-    }
-
     private String send(HttpRequest request)
             throws IOException, InterruptedException {
 

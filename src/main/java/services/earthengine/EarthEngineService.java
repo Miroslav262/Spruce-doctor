@@ -37,12 +37,6 @@ public class EarthEngineService implements IEarthEngineService{
         );
     }
 
-    public String startAnalysis(String geoJson) throws Exception {
-        throw new UnsupportedOperationException(
-                "Analysis export is not implemented yet"
-        );
-    }
-
     @Override
     public InputStream computeNdmi(
             AnalysisParameters parameters

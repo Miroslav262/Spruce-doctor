@@ -38,8 +38,4 @@ public class Configurator {
     public final int MAX_PAGE_SIZE =
             Integer.parseInt(System.getenv("MAX_PAGE_SIZE"));
 
-
-
-    public final int MAX_GEOJSON_SIZE = 50 * 1024 * 1024;
-
 }

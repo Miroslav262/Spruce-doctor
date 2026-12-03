@@ -43,15 +43,15 @@ public class AnalysisTaskRepository
                 PreparedStatement statement =
                         connection.prepareStatement(sql)
         ) {
-            statement.setObject(1, task.getId());
-            statement.setString(2, task.getStatus().name());
-            statement.setString(3, task.getGeoJson());
-            statement.setObject(4, task.getDateStart());
-            statement.setObject(5, task.getDateEnd());
-            statement.setDouble(6, task.getCloudMax());
-            statement.setString(7, task.getErrorMessage());
-            statement.setObject(8, task.getCreatedAt());
-            statement.setObject(9, task.getUpdatedAt());
+            statement.setObject(1, task.id());
+            statement.setString(2, task.status().name());
+            statement.setString(3, task.geoJson());
+            statement.setObject(4, task.dateStart());
+            statement.setObject(5, task.dateEnd());
+            statement.setDouble(6, task.cloudMax());
+            statement.setString(7, task.errorMessage());
+            statement.setObject(8, task.createdAt());
+            statement.setObject(9, task.updatedAt());
 
             statement.executeUpdate();
         }
@@ -82,30 +82,6 @@ public class AnalysisTaskRepository
                 return Optional.of(mapTask(resultSet));
             }
         }
-    }
-
-    @Override
-    public List<AnalysisTask> findAll() throws SQLException {
-        String sql = """
-                SELECT *
-                FROM analysis_tasks
-                ORDER BY created_at DESC
-                """;
-
-        List<AnalysisTask> tasks = new ArrayList<>();
-
-        try (
-                Connection connection = connectionFactory.getConnection();
-                PreparedStatement statement =
-                        connection.prepareStatement(sql);
-                ResultSet resultSet = statement.executeQuery()
-        ) {
-            while (resultSet.next()) {
-                tasks.add(mapTask(resultSet));
-            }
-        }
-
-        return tasks;
     }
 
     @Override

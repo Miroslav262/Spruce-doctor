@@ -1,6 +1,5 @@
 package classes;
 
-import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -51,5 +50,5 @@ public class ApplicationFactory implements IApplicationFactory {
 
 
     @Override
-    public void close() throws SQLException {}
+    public void close() {}
 }

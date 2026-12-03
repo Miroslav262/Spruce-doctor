@@ -88,24 +88,6 @@ public class DiskAnalysisResultStorage
     }
 
     @Override
-    public boolean exists(
-            UUID taskId,
-            String indexName
-    ) {
-
-        Path resultPath;
-
-        try {
-            resultPath = getResultPath(taskId, indexName);
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-
-        return Files.isRegularFile(resultPath)
-                && Files.isReadable(resultPath);
-    }
-
-    @Override
     public void delete(
             UUID taskId,
             String indexName

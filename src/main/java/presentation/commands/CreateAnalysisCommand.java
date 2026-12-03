@@ -12,6 +12,7 @@ import services.analysis.IAnalysisService;
 import services.earthengine.model.AnalysisParameters;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
@@ -48,11 +49,18 @@ public class CreateAnalysisCommand implements ICommand {
             );
             return;
         }
+        String requestBody = new String(
+                request.getInputStream().readAllBytes(),
+                StandardCharsets.UTF_8
+        );
+
+        System.out.println("Request body:");
+        System.out.println(requestBody);
 
         JsonNode json;
 
         try {
-            json = objectMapper.readTree(request.getInputStream());
+            json = objectMapper.readTree(requestBody);
         } catch (JsonProcessingException e) {
             writeError(
                     response,

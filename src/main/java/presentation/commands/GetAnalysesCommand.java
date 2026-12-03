@@ -51,8 +51,6 @@ public class GetAnalysesCommand implements ICommand {
         } catch (NumberFormatException e) {
             sendError(
                     response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "INVALID_PAGINATION_PARAMETERS",
                     "Page and pageSize must be integers"
             );
             return;
@@ -73,8 +71,6 @@ public class GetAnalysesCommand implements ICommand {
         } catch (IllegalArgumentException e) {
             sendError(
                     response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "INVALID_PAGINATION_PARAMETERS",
                     e.getMessage()
             );
         }
@@ -93,16 +89,14 @@ public class GetAnalysesCommand implements ICommand {
 
     private void sendError(
             HttpServletResponse response,
-            int status,
-            String error,
             String message
     ) throws IOException {
 
-        response.setStatus(status);
+        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 
         response.getWriter().write(
                 objectMapper.writeValueAsString(
-                        new ErrorResponse(error, message)
+                        new ErrorResponse("INVALID_PAGINATION_PARAMETERS", message)
                 )
         );
     }

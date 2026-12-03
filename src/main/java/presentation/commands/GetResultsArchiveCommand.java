@@ -59,7 +59,7 @@ public class GetResultsArchiveCommand implements ICommand {
 
         AnalysisTask task = optionalTask.get();
 
-        if (task.getStatus() != AnalysisStatus.COMPLETED) {
+        if (task.status() != AnalysisStatus.COMPLETED) {
             writeError(
                     response,
                     HttpServletResponse.SC_CONFLICT,

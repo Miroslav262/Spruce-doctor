@@ -73,14 +73,14 @@ public class GetAnalysisCommand implements ICommand {
 
         Map<String, Object> result = new LinkedHashMap<>();
 
-        result.put("id", task.getId().toString());
-        result.put("status", task.getStatus().name());
-        result.put("dateStart", task.getDateStart().toString());
-        result.put("dateEnd", task.getDateEnd().toString());
-        result.put("cloudMax", task.getCloudMax());
-        result.put("errorMessage", task.getErrorMessage());
-        result.put("createdAt", task.getCreatedAt().toString());
-        result.put("updatedAt", task.getUpdatedAt().toString());
+        result.put("id", task.id().toString());
+        result.put("status", task.status().name());
+        result.put("dateStart", task.dateStart().toString());
+        result.put("dateEnd", task.dateEnd().toString());
+        result.put("cloudMax", task.cloudMax());
+        result.put("errorMessage", task.errorMessage());
+        result.put("createdAt", task.createdAt().toString());
+        result.put("updatedAt", task.updatedAt().toString());
 
         response.setStatus(HttpServletResponse.SC_OK);
         response.setContentType("application/json");

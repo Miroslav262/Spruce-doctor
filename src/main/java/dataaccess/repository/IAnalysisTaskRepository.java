@@ -14,8 +14,6 @@ public interface IAnalysisTaskRepository {
 
     Optional<AnalysisTask> findById(UUID id) throws SQLException;
 
-    List<AnalysisTask> findAll() throws SQLException;
-
     void updateStatus(
             UUID id,
             AnalysisStatus status,

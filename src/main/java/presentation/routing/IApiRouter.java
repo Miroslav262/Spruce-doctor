@@ -11,11 +11,11 @@ import java.util.Map;
 import static presentation.routing.ApiRouter.PATH_PARAMETERS_ATTRIBUTE;
 
 public interface IApiRouter {
-    public IApiRouter register(String method, String path, ICommand command);
+    IApiRouter register(String method, String path, ICommand command);
 
-    public void route(HttpServletRequest request, HttpServletResponse response) throws Exception;
+    void route(HttpServletRequest request, HttpServletResponse response) throws Exception;
 
-    public static Map<String, String> getPathParameters(
+    static Map<String, String> getPathParameters(
             HttpServletRequest request
     ) {
         Object parameters = request.getAttribute(

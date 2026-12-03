@@ -60,7 +60,7 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
                 return;
             }
 
-            if (task.getStatus() != AnalysisStatus.PENDING) {
+            if (task.status() != AnalysisStatus.PENDING) {
                 return;
             }
 
@@ -76,10 +76,10 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
 
             AnalysisParameters parameters =
                     new AnalysisParameters(
-                            task.getGeoJson(),
-                            task.getDateStart(),
-                            task.getDateEnd(),
-                            task.getCloudMax()
+                            task.geoJson(),
+                            task.dateStart(),
+                            task.dateEnd(),
+                            task.cloudMax()
                     );
 
             CompletableFuture<Void> ndviFuture =
@@ -186,7 +186,7 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
             );
         }
 
-        String fileName = taskId + "_" + indexName + ".tif";
+        String fileName = taskId + "_" + indexName + ".geotif";
 
         resultRepository.save(
                 taskId,

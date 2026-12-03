@@ -17,11 +17,6 @@ public interface IAnalysisResultStorage {
             String indexName
     ) throws IOException;
 
-    boolean exists(
-            UUID taskId,
-            String indexName
-    );
-
     void delete(
             UUID taskId,
             String indexName

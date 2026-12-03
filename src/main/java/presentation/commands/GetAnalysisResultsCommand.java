@@ -76,10 +76,10 @@ public class GetAnalysisResultsCommand implements ICommand {
 
             Map<String, Object> item = new LinkedHashMap<>();
 
-            item.put("id", result.getId());
-            item.put("indexName", result.getIndexName());
-            item.put("fileName", result.getFileName());
-            item.put("createdAt", result.getCreatedAt().toString());
+            item.put("id", result.id());
+            item.put("indexName", result.indexName());
+            item.put("fileName", result.fileName());
+            item.put("createdAt", result.createdAt().toString());
 
             results.add(item);
         }
