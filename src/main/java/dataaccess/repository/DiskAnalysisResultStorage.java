@@ -137,7 +137,7 @@ public class DiskAnalysisResultStorage
 
         validateIndexName(indexName);
 
-        String fileName = taskId + "_" + indexName + ".tif";
+        String fileName = taskId + "_" + indexName + ".geotiff";
 
         return storageDirectory.resolve(fileName);
     }

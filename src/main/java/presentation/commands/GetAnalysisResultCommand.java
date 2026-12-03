@@ -75,10 +75,10 @@ public class GetAnalysisResultCommand implements ICommand {
             return;
         }
 
-        String fileName = taskId + "_" + indexName + ".tif";
+        String fileName = taskId + "_" + indexName + ".geotiff";
 
         response.setStatus(HttpServletResponse.SC_OK);
-        response.setContentType("image/tiff");
+        response.setContentType("image/geotiff");
         response.setHeader(
                 "Content-Disposition",
                 "attachment; filename=\"" + fileName + "\""

@@ -44,7 +44,6 @@ public class GetResultsArchiveCommand implements ICommand {
             return;
         }
 
-        // Проверяем существование задачи
         Optional<AnalysisTask> optionalTask =
                 analysisService.getAnalysis(taskId);
 
@@ -60,7 +59,6 @@ public class GetResultsArchiveCommand implements ICommand {
 
         AnalysisTask task = optionalTask.get();
 
-        // Проверяем завершение анализа
         if (task.getStatus() != AnalysisStatus.COMPLETED) {
             writeError(
                     response,
@@ -71,7 +69,6 @@ public class GetResultsArchiveCommand implements ICommand {
             return;
         }
 
-        // Проверяем наличие результатов
         if (analysisService.getAnalysisResults(taskId).isEmpty()) {
             writeError(
                     response,
