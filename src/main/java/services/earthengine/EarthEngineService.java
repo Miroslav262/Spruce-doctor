@@ -4,6 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import configuration.Configurator;
+import org.gdal.ogr.Geometry;
+import org.gdal.ogr.ogr;
+import org.gdal.osr.CoordinateTransformation;
+import org.gdal.osr.SpatialReference;
+import org.gdal.osr.osrConstants;
 import services.earthengine.expression.IEarthEngineExpressionBuilder;
 import services.earthengine.model.AnalysisParameters;
 
@@ -97,7 +102,14 @@ public class EarthEngineService implements IEarthEngineService{
         requestBody.putArray("bandIds")
                 .add(indexName);
 
-        requestBody.set("grid", buildTestGrid());
+        requestBody.set(
+                "grid",
+                buildGrid(
+                        objectMapper.readTree(expressionJson)
+                                .path("geometry")
+                                .toString()
+                )
+        );
 
         String jsonBody =
                 objectMapper.writeValueAsString(requestBody);
@@ -109,29 +121,140 @@ public class EarthEngineService implements IEarthEngineService{
         return apiClient.postBinary(endpoint, jsonBody);
     }
 
-    private ObjectNode buildTestGrid() {
+    private ObjectNode buildGrid(String geoJson) throws Exception {
 
-        ObjectNode grid = objectMapper.createObjectNode();
+        final double resolution = 20.0;
 
-        ObjectNode dimensions = grid.putObject("dimensions");
+        ogr.RegisterAll();
 
-        dimensions.put("width", 1981);
-        dimensions.put("height", 2234);
+        JsonNode root = objectMapper.readTree(geoJson);
+        JsonNode geometryNode = root.get("geometry");
 
-        ObjectNode transform =
-                grid.putObject("affineTransform");
+        if (geometryNode == null || geometryNode.isNull()) {
+            throw new IllegalArgumentException(
+                    "GeoJSON Feature must contain geometry"
+            );
+        }
 
-        transform.put("scaleX", 20);
-        transform.put("shearX", 0);
-        transform.put("translateX", 500000);
+        Geometry geometry = ogr.CreateGeometryFromJson(
+                geometryNode.toString()
+        );
 
-        transform.put("shearY", 0);
-        transform.put("scaleY", -20);
-        transform.put("translateY", 5994820);
+        if (geometry == null || geometry.IsEmpty()) {
+            throw new IllegalArgumentException(
+                    "Cannot create geometry from GeoJSON"
+            );
+        }
 
-        grid.put("crsCode", "EPSG:32635");
+        SpatialReference sourceCrs = new SpatialReference();
+        SpatialReference targetCrs = new SpatialReference();
 
-        return grid;
+        CoordinateTransformation transformation = null;
+
+        try {
+            sourceCrs.ImportFromEPSG(4326);
+            targetCrs.ImportFromEPSG(32635);
+
+            sourceCrs.SetAxisMappingStrategy(
+                    osrConstants.OAMS_TRADITIONAL_GIS_ORDER
+            );
+
+            targetCrs.SetAxisMappingStrategy(
+                    osrConstants.OAMS_TRADITIONAL_GIS_ORDER
+            );
+
+            transformation = new CoordinateTransformation(
+                    sourceCrs,
+                    targetCrs
+            );
+
+            int transformResult = geometry.Transform(transformation);
+
+            if (transformResult != 0) {
+                throw new IllegalArgumentException(
+                        "Failed to transform GeoJSON to EPSG:32635"
+                );
+            }
+
+            double[] envelope = new double[4];
+            geometry.GetEnvelope(envelope);
+
+            double minX = envelope[0];
+            double maxX = envelope[1];
+            double minY = envelope[2];
+            double maxY = envelope[3];
+
+            double left = Math.floor(minX / resolution) * resolution;
+            double right = Math.ceil(maxX / resolution) * resolution;
+
+            double bottom = Math.floor(minY / resolution) * resolution;
+            double top = Math.ceil(maxY / resolution) * resolution;
+
+            int width = (int) Math.round(
+                    (right - left) / resolution
+            );
+
+            int height = (int) Math.round(
+                    (top - bottom) / resolution
+            );
+
+            if (width <= 0 || height <= 0) {
+                throw new IllegalArgumentException(
+                        "Invalid raster dimensions: "
+                                + width + "x" + height
+                );
+            }
+
+            ObjectNode grid = objectMapper.createObjectNode();
+
+            ObjectNode dimensions = grid.putObject("dimensions");
+            dimensions.put("width", width);
+            dimensions.put("height", height);
+
+            ObjectNode transform = grid.putObject("affineTransform");
+
+            transform.put("scaleX", resolution);
+            transform.put("shearX", 0);
+            transform.put("translateX", left);
+
+            transform.put("shearY", 0);
+            transform.put("scaleY", -resolution);
+            transform.put("translateY", top);
+
+            grid.put("crsCode", "EPSG:32635");
+
+            System.out.println(
+                    "Generated GeoTIFF grid:"
+            );
+
+            System.out.println(
+                    "CRS: EPSG:32635"
+            );
+
+            System.out.println(
+                    "Resolution: " + resolution + " m"
+            );
+
+            System.out.println(
+                    "Bounds: X[" + left + ", " + right
+                            + "], Y[" + bottom + ", " + top + "]"
+            );
+
+            System.out.println(
+                    "Dimensions: " + width + " x " + height
+            );
+
+            return grid;
+
+        } finally {
+            if (transformation != null) {
+                transformation.delete();
+            }
+
+            sourceCrs.delete();
+            targetCrs.delete();
+            geometry.delete();
+        }
     }
 
 }
