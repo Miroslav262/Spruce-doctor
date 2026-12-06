@@ -53,12 +53,17 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
             AnalysisTask task = taskRepository.findById(taskId)
                     .orElse(null);
 
+
             if (task == null) {
                 System.err.println(
                         "Analysis task not found: " + taskId
                 );
                 return;
             }
+            System.out.println("PROCESSOR GEOJSON:");
+            System.out.println("Length: " +
+                    (task.getGeoJson() == null ? "null" : task.getGeoJson().length()));
+            System.out.println("Value: [" + task.getGeoJson() + "]");
 
             if (task.getStatus() != AnalysisStatus.PENDING) {
                 return;

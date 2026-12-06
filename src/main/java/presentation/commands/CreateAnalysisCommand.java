@@ -63,6 +63,7 @@ public class CreateAnalysisCommand implements ICommand {
             return;
         }
 
+
         if (json == null || !json.isObject()) {
             writeError(
                     response,
@@ -75,6 +76,11 @@ public class CreateAnalysisCommand implements ICommand {
 
         try {
             String geoJson = getRequiredText(json, "geoJson");
+
+            System.out.println("CREATE COMMAND GEOJSON:");
+            System.out.println("Length: " + geoJson.length());
+            System.out.println("Value: [" + geoJson + "]");
+
 
             LocalDate dateStart = LocalDate.parse(
                     getRequiredText(json, "dateStart")
