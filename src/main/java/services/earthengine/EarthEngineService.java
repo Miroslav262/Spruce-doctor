@@ -42,7 +42,7 @@ public class EarthEngineService implements IEarthEngineService{
         );
     }
 
-    public String startAnalysis(String geoJson) throws Exception {
+    public String startAnalysis(String geoJson) {
         throw new UnsupportedOperationException(
                 "Analysis export is not implemented yet"
         );
@@ -56,7 +56,11 @@ public class EarthEngineService implements IEarthEngineService{
         String expressionJson =
                 expressionBuilder.buildNdmiExpression(parameters);
 
-        return computeIndex(expressionJson, "NDMI");
+        return computeIndex(
+                expressionJson,
+                "NDMI",
+                parameters.getGeoJson()
+        );
     }
 
     @Override
@@ -67,14 +71,28 @@ public class EarthEngineService implements IEarthEngineService{
         String expressionJson =
                 expressionBuilder.buildNdviExpression(parameters);
 
-        return computeIndex(expressionJson, "NDVI");
+        return computeIndex(
+                expressionJson,
+                "NDVI",
+                parameters.getGeoJson()
+        );
     }
 
     @Override
-    public InputStream computePri(AnalysisParameters parameters) throws Exception {
-        String expressionJson = expressionBuilder.buildPriExpression(parameters);
-        return computeIndex(expressionJson, "PRI");
+    public InputStream computePri(
+            AnalysisParameters parameters
+    ) throws Exception {
+
+        String expressionJson =
+                expressionBuilder.buildPriExpression(parameters);
+
+        return computeIndex(
+                expressionJson,
+                "PRI",
+                parameters.getGeoJson()
+        );
     }
+
     @Override
     public InputStream computeCiRedEdge(
             AnalysisParameters parameters
@@ -83,12 +101,17 @@ public class EarthEngineService implements IEarthEngineService{
         String expressionJson =
                 expressionBuilder.buildCiRedEdgeExpression(parameters);
 
-        return computeIndex(expressionJson, "CIrededge");
+        return computeIndex(
+                expressionJson,
+                "CIrededge",
+                parameters.getGeoJson()
+        );
     }
 
     private InputStream computeIndex(
             String expressionJson,
-            String indexName
+            String indexName,
+            String geoJson
     ) throws Exception {
 
         JsonNode expression = objectMapper.readTree(expressionJson);
@@ -104,11 +127,7 @@ public class EarthEngineService implements IEarthEngineService{
 
         requestBody.set(
                 "grid",
-                buildGrid(
-                        objectMapper.readTree(expressionJson)
-                                .path("geometry")
-                                .toString()
-                )
+                buildGrid(geoJson)
         );
 
         String jsonBody =
