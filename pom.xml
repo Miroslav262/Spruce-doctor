@@ -1,32 +1,44 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
   <modelVersion>4.0.0</modelVersion>
+
   <groupId>spruce-doctor</groupId>
   <artifactId>spruce-doctor</artifactId>
-  <packaging>war</packaging>
   <version>0.0.1</version>
-  <name>spruce-doctor Maven Webapp</name>
-  <url>http://maven.apache.org</url>
-  <dependencies>
-    <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
-      <version>3.8.1</version>
-      <scope>test</scope>
-    </dependency>
+  <packaging>war</packaging>
 
-    <!-- Source: https://mvnrepository.com/artifact/com.google.auth/google-auth-library-oauth2-http -->
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <gdal.version>3.13.3.653</gdal.version>
+  </properties>
+
+  <dependencies>
+
+    <!-- Google Authentication -->
     <dependency>
       <groupId>com.google.auth</groupId>
       <artifactId>google-auth-library-oauth2-http</artifactId>
       <version>1.58.0</version>
     </dependency>
+
+    <!-- Jackson -->
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
       <version>2.20.1</version>
     </dependency>
-    <!-- Source: https://mvnrepository.com/artifact/jakarta.servlet/jakarta.servlet-api -->
+
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+      <version>2.20.1</version>
+    </dependency>
+
+    <!-- Jakarta Servlet -->
     <dependency>
       <groupId>jakarta.servlet</groupId>
       <artifactId>jakarta.servlet-api</artifactId>
@@ -34,7 +46,7 @@
       <scope>provided</scope>
     </dependency>
 
-    <!-- Source: https://mvnrepository.com/artifact/io.swagger.core.v3/swagger-core-jakarta -->
+    <!-- Swagger -->
     <dependency>
       <groupId>io.swagger.core.v3</groupId>
       <artifactId>swagger-core-jakarta</artifactId>
@@ -47,31 +59,47 @@
       <version>5.17.14</version>
     </dependency>
 
-
-    <dependency>
-      <groupId>com.fasterxml.jackson.datatype</groupId>
-      <artifactId>jackson-datatype-jsr310</artifactId>
-      <version>2.20.1</version>
-    </dependency>
-
+    <!-- PostgreSQL -->
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
       <version>42.7.8</version>
     </dependency>
 
+    <!-- GDAL Java bindings -->
+    <dependency>
+      <groupId>io.github.maxrev-dev</groupId>
+      <artifactId>gdal</artifactId>
+      <version>${gdal.version}</version>
+    </dependency>
+
+    <!-- GDAL native libraries for Linux x86_64 -->
+    <dependency>
+      <groupId>io.github.maxrev-dev</groupId>
+      <artifactId>gdal-natives</artifactId>
+      <version>${gdal.version}</version>
+      <classifier>linux-x86_64</classifier>
+      <scope>runtime</scope>
+    </dependency>
+
   </dependencies>
+
   <build>
     <finalName>spruce-doctor</finalName>
+
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <configuration>
-          <source>21</source>
-          <target>21</target>
-        </configuration>
+        <version>3.13.0</version>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
       </plugin>
     </plugins>
   </build>
+
 </project>
