@@ -123,6 +123,12 @@ public class EarthEngineService implements IEarthEngineService{
 
     private ObjectNode buildGrid(String geoJson) throws Exception {
 
+        System.out.println("========== BUILD GRID ==========");
+        System.out.println("Received GeoJSON:");
+        System.out.println(geoJson);
+        System.out.println("================================");
+
+
         final double resolution = 20.0;
 
         ogr.RegisterAll();
