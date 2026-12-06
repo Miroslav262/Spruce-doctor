@@ -197,13 +197,13 @@ public class AnalysisService implements IAnalysisService {
 
         for (AnalysisResult result : results) {
 
-            String indexName = result.indexName();
+            String indexName = result.getIndexName();
 
             try (InputStream input =
                          resultStorage.open(taskId, indexName)) {
 
                 ZipEntry entry = new ZipEntry(
-                        result.fileName()
+                        result.getFileName()
                 );
 
                 zipOutputStream.putNextEntry(entry);
@@ -232,7 +232,7 @@ public class AnalysisService implements IAnalysisService {
 
         AnalysisTask task = optionalTask.get();
 
-        if (task.status() == AnalysisStatus.PROCESSING) {
+        if (task.getStatus() == AnalysisStatus.PROCESSING) {
             throw new IllegalStateException(
                     "Cannot delete an analysis while it is processing"
             );
@@ -244,11 +244,11 @@ public class AnalysisService implements IAnalysisService {
 
         taskRepository.delete(id);
     }
-    private void requireTaskExists(
+    private AnalysisTask requireTaskExists(
             UUID taskId
     ) throws SQLException {
 
-        taskRepository.findById(taskId)
+        return taskRepository.findById(taskId)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Analysis task not found: " + taskId
