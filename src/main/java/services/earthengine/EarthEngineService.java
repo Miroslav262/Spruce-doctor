@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import configuration.Configurator;
+import org.gdal.gdal.gdal;
 import org.gdal.ogr.Geometry;
 import org.gdal.ogr.ogr;
 import org.gdal.osr.CoordinateTransformation;
@@ -22,11 +23,19 @@ public class EarthEngineService implements IEarthEngineService{
     private final ObjectMapper objectMapper;
     private final Configurator configurator;
 
+    static {
+        gdal.AllRegister();
+        ogr.RegisterAll();
+
+        System.out.println("GDAL and OGR drivers registered");
+    }
+
     public EarthEngineService(
             IEarthEngineApiClient apiClient,
             IEarthEngineExpressionBuilder expressionBuilder,
             Configurator configurator
     ) {
+
         this.apiClient = apiClient;
         this.expressionBuilder = expressionBuilder;
         this.configurator = configurator;
@@ -140,7 +149,7 @@ public class EarthEngineService implements IEarthEngineService{
         return apiClient.postBinary(endpoint, jsonBody);
     }
 
-    private ObjectNode buildGrid(String geoJson) throws Exception {
+    private synchronized ObjectNode buildGrid(String geoJson) throws Exception {
 
         System.out.println("========== BUILD GRID ==========");
         System.out.println("Received GeoJSON:");
@@ -149,8 +158,6 @@ public class EarthEngineService implements IEarthEngineService{
 
 
         final double resolution = 20.0;
-
-        ogr.RegisterAll();
 
         JsonNode root = objectMapper.readTree(geoJson);
         JsonNode geometryNode = root.get("geometry");

@@ -28,7 +28,7 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
             Executors.newFixedThreadPool(2);
 
     private final ExecutorService indexExecutor =
-            Executors.newFixedThreadPool(4);
+            Executors.newFixedThreadPool(1);
 
     public AnalysisTaskProcessor(
             IAnalysisTaskRepository taskRepository,
