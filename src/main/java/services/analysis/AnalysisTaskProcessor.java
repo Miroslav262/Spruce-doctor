@@ -191,7 +191,7 @@ public class AnalysisTaskProcessor implements IAnalysisTaskProcessor {
             );
         }
 
-        String fileName = taskId + "_" + indexName + ".tif";
+        String fileName = taskId + "_" + indexName + ".geotiff";
 
         resultRepository.save(
                 taskId,
